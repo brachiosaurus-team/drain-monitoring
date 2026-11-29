@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>빗물받이 모니터링</title>
+<!-- 파비콘(KRDS 파비콘 지침): 정부 상징이 아닌 서비스 자체 아이콘(빗물이 막힘없이 빗물받이로 들어가는 모양, 앱 아이콘·헤더 로고와 같은 모양). 어두운 탭에서는 흰 외곽선(SVG 안 prefers-color-scheme), SVG를 못 쓰는 브라우저는 32px PNG -->
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADV0lEQVR4AcxUTUhUURQ+7z2dcRynNEqzIhNH6IcIWlhgUAtJqqld0ELKhKhAI6WCghRtUe7EqWxhuLBt2LRQbFEQtbEWLSr6GUFILANJ0knn93bOvc6855t509xRq8f77jv3nHu+77vvT4V/fCQZ2HKRFbqbZtrdTbPDiMnKC7NsKSAOBHLNtBO3eb+LDFQ0Bg7lRgPvFEVpVRQ4iCg2N8jOiQOBXEorcZOGkSNhwN04W6uqbBAU2GBcsKwxcpOG0QQ3sPk8K1JU6FtWsTRkqsJ6NzWzNbSEG7DlBE7hpBQhdeZqAASpJlqMdyIvEjhJoUoDYi9C+uysswNBulE0cM2sDZyozgHPbgGKBafUqBvAt7RMprVktQItHnuipfmIHSiXSGQQxDXjdyCDFn1J23E7FObr8yInAOX0TOaRtIEqtwY1O/HtM2lQjmqm9B+n0gbO1uRaktYfsK5ZNUkZWOtSYN/W5N3Hyfdv12DdKiU+zehqaUDDyraNKuQZNrWnUgN8eSyJ6Z+wqwwbF1ZQL3GoaTzpqxea4pfLx2zgu+KAnjN58RQEwywRWwXBiF7pPefgHC0em540RZYGyotFqbJUXKnv7ZcYxNJ4oNr78Rgt5SgvFls3cvCCYdDZDUmr8Ns0gzvDYasyr03NpHGYolPKAPV7h0Jw42EIHwfNBILoiXJUE5nMR2kDRN3/PAzV1wNwqT/IQTHlqCaLrAyQyM85gMevIxwUUy4bZG0gG7FUPf+vgUhU+HXkik9JzORGh030hgz/BjOD5R2Y+CG+Z5cDYPCqAx40yWHoWj4ULPzDxqcEl1mc5twAfrmTNDHC9yoCDAuUc69Xocoth4oSsfsoag+MJN8CpOaa3AAweAOmg/56RzvnoO9ZGF5+jMKIPyaFFx+icP9pGDy3fsGnr+jCxB/XFAYAkgwAHtR481EITt+dhzrvnBQaeuah0xeC0UncK3KlOLkmNxDRtHsM2HSKRSuSIi3SJHJuYKzLMcZAa6DE34FaT5qkxQ1QMNqdPxCLKYfx2UzQfEXAYII0/N1OX5w/YYASo7edQ2HNuYMx1oFfwBPEd8ovBcSBQC7WQdykYeRbZIAKY13KtN/ravN7C2oRJZ+7C5SlgDgQyOVqI27SMOI3AAAA///+dwF9AAAABklEQVQDABHyiFBwtr+dAAAAAElFTkSuQmCC">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cstyle%3E.o%7Bfill:none;stroke:none%7D%40media (prefers-color-scheme:dark)%7B.o%7Bstroke:#fff;stroke-opacity:.85%7D%7D%3C/style%3E%3Crect x=%221%22 y=%221%22 width=%2230%22 height=%2230%22 rx=%227%22 fill=%22#256ef4%22/%3E%3Crect class=%22o%22 x=%221.75%22 y=%221.75%22 width=%2228.5%22 height=%2228.5%22 rx=%226.25%22 stroke-width=%221.5%22/%3E%3Cg transform=%22translate(0 .6)%22%3E%3Cpath d=%22M7.6 14.5v7.4a2 2 0 0 0 2 2h12.8a2 2 0 0 0 2-2v-7.4%22 fill=%22none%22 stroke=%22#fff%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M16 5.2c0 0-4.4 5.2-4.4 8.2a4.4 4.4 0 0 0 8.8 0c0-3-4.4-8.2-4.4-8.2z%22 fill=%22#fff%22/%3E%3C/g%3E%3C/svg%3E">
 <!-- 휴대폰 홈 화면에 추가(PWA): 현장 화면으로 바로 열림 -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#256ef4">
@@ -666,6 +669,7 @@
   .tile.crit .k-ic{background:var(--crit-tint);color:var(--crit-text)}
   .tile.off .k-ic{background:var(--off-tint);color:var(--text-2)}
   .tile.good .k-ic{background:#eaf6ec;color:#228738}
+  .test-tag{display:inline-block;font-size:.75rem;font-weight:700;color:var(--s70,#063A74);background:#e8f0fe;border-radius:999px;padding:0 8px;margin-right:4px}
   [data-mode="hc"] .tile.good .k-ic{background:#0b2a12;color:#8fd19e}
   #histView .tiles.kpi{margin-bottom:24px}
   .tiles.kpi .tile.warn.on{background:var(--surface)} .tiles.kpi .tile.warn.on .v{color:var(--text)}
@@ -787,7 +791,7 @@
   .f-card.crit,.f-card.warn,.f-card.off,.f-card.chk{border-left-color:var(--line)}
   .f-top{justify-content:flex-start}
   .f-top .f-dur{margin-left:auto;font-weight:600;color:var(--text-3);font-size:.875rem}
-  .f-tag{margin-left:0;border-radius:999px;background:var(--s5);color:var(--s70);padding:1px 10px}
+  .f-tag{margin-left:0;border-radius:0;background:none;color:var(--s70);padding:0}   /* KRDS 배지: 한 항목에 배지 하나 → 출동 단계는 배지가 아닌 글자로 */
   [data-mode="hc"] .f-tag{color:var(--primary)}
   .f-title{font-size:1.25rem;font-weight:700}
   .f-why{font-weight:600;color:var(--text-2)}
@@ -832,6 +836,97 @@
     .page-head.band .srcs{font-size:.875rem}
   }
   @media (prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+
+  /* ===== KRDS 바텀시트(휴대폰 전용): 조치 결과 기록 =====
+     구조: 오버레이 · 핸들 · 헤더(제목+닫기) · 본문 · 버튼. 한 번에 하나만, 짧은 입력에만 씀.
+     PC·태블릿에서는 지금처럼 가운데 대화상자, 닫기(X)만 함께 보임 */
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative}
+  .sheet-handle{display:none}
+  .sheet-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px -10px -10px 0;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-2);cursor:pointer}
+  .sheet-close:hover{background:var(--surface-2);color:var(--text)}
+  @media (max-width:767px){
+    .rec-dlg.sheet{width:100%;max-width:100%;margin:auto 0 0;max-height:90dvh;border-radius:var(--r-lg) var(--r-lg) 0 0;border-bottom:0;overflow:hidden}
+    .rec-dlg.sheet[open]{display:flex;flex-direction:column}
+    .rec-dlg.sheet form{overflow-y:auto;overscroll-behavior:contain;padding:0 20px 0;gap:16px}
+    .rec-dlg.sheet .sheet-head{position:sticky;top:0;z-index:1;background:var(--surface);padding:28px 20px 12px;margin:0 -20px}
+    .rec-dlg.sheet .sheet-handle{display:block;position:absolute;top:10px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--border)}
+    .rec-dlg.sheet h2{font-size:1.25rem}
+    .rec-dlg.sheet .rec-btns{bottom:0;padding:12px 20px calc(16px + env(safe-area-inset-bottom));margin:0 -20px}
+    .rec-dlg.sheet .rec-btns .btn{flex:1}
+    .rec-dlg.sheet[open]{animation:sheetUp .25s ease-out}
+  }
+  @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+  @media (prefers-reduced-motion:reduce){ .rec-dlg.sheet[open]{animation:none} }
+
+  /* ===== KRDS 페이지네이션: 이력 「전체 기록」 =====
+     이전·다음 + 번호(첫·끝 쪽 항상 표시, 사이 생략 기호) + 현재 쪽 채운 사각형. 휴대폰은 이전·다음이 번호 위 줄 */
+  #logSection .table-wrap{max-height:none}   /* 쪽마다 20건이라 표 안 스크롤 없이 목록 바로 아래 페이지네이션 */
+  .pg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:24px}
+  .pg[hidden]{display:none}
+  .pg-links{display:flex;align-items:center;gap:8px;order:2;list-style:none;margin:0;padding:0}
+  .pg-links li{display:flex}
+  .pg-navi,.pg-link{display:inline-flex;align-items:center;justify-content:center;height:40px;min-width:40px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-2);font:inherit;cursor:pointer}
+  .pg-navi{gap:4px;padding:0 12px 0 8px}
+  .pg-navi.next{order:3;padding:0 8px 0 12px}
+  .pg-navi.prev{order:1}
+  .pg-navi svg{width:20px;height:20px;flex:none}
+  .pg-navi:hover:not(:disabled),.pg-link:hover:not([aria-current]){background:var(--surface-2);color:var(--text)}
+  .pg-navi:disabled{color:var(--text-3);opacity:.6;cursor:default}
+  .pg-link[aria-current="true"]{background:var(--primary-strong);color:#fff;font-weight:700}
+  :root[data-mode="hc"] .pg-link[aria-current="true"]{color:#000}
+  .pg-dot{display:inline-flex;align-items:flex-end;justify-content:center;width:24px;height:40px;padding-bottom:10px;color:var(--text-3);letter-spacing:2px}
+  @media (max-width:767px){
+    .pg{gap:12px 24px}
+    .pg-navi.prev{order:1} .pg-navi.next{order:2}
+    .pg-links{order:3;width:100%;justify-content:center;gap:4px}
+    .pg-link{min-width:44px;height:44px} .pg-navi{height:44px}
+  }
+
+  /* ===== KRDS 모달 공통 =====
+     닫기(X)는 접근성 지침대로 대화상자의 맨 마지막 요소로 마크업하고 화면에서는 오른쪽 위에 둠(누르면 취소·닫기와 같음).
+     본문만 스크롤되고 버튼(푸터)은 항상 보임, 스크롤이 있으면 버튼 위 흐림 그림자로 알림. Esc로 닫힘(브라우저 기본) */
+  .rec-dlg[open]{display:flex;flex-direction:column;overflow:hidden}
+  .rec-dlg>form,.rec-dlg>.login-box{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+  .rec-dlg h2{padding-right:48px}
+  .rec-btns{box-shadow:0 -10px 12px -10px rgba(0,0,0,.18)}
+  .dlg-x{position:absolute;top:14px;right:14px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-2);cursor:pointer}
+  .dlg-x:hover{background:var(--surface-2);color:var(--text)}
+  .dlg-x svg{width:24px;height:24px}
+  @media (max-width:767px){ .rec-dlg.sheet .dlg-x{top:18px;right:10px} }
+
+  /* ===== KRDS 표: 휴대폰(767px 이하)에서는 가로 스크롤 대신 「항목 이름: 값」 세로 배치(단순한 1차원 표) ===== */
+  @media (max-width:767px){
+    table.stack{min-width:0}
+    table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+    table.stack tbody tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+    table.stack tbody td{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:8px;align-items:start;padding:4px 4px;border:0;white-space:normal;text-align:left}
+    table.stack tbody td::before{content:attr(data-label);font-weight:700;color:var(--text-2)}
+    table.stack tbody td>*{justify-self:start;text-align:left}
+    table.stack tbody td[colspan]{display:block}
+    table.stack tbody td[colspan]::before{content:none}
+    .table-wrap:has(table.stack){overflow-x:visible}
+  }
+
+  /* ===== KRDS 스피너(불확정): 1초 넘게 걸릴 수 있는 서버 전송 버튼 안에만, 한 번에 하나 ===== */
+  [aria-busy="true"]::before{content:"";display:inline-block;width:1em;height:1em;margin-right:8px;vertical-align:-.15em;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;border-bottom-color:transparent;opacity:.95;animation:spin .8s linear infinite;box-shadow:0 0 0 2.5px rgba(127,127,127,.35) inset}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){ [aria-busy="true"]::before{animation-duration:2.4s} }
+
+  /* ===== KRDS 서비스 패턴 「방문」: 첫 화면 남색 띠 = 한 줄 소개 + 담당별 바로가기 ===== */
+  .page-head.band.visit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:start}
+  .page-head.band .intro{margin:6px 0 10px;font-size:1.25rem;font-weight:700;line-height:1.5;color:#fff;max-width:40em}
+  .who-go{display:flex;flex-direction:column;gap:8px;min-width:250px;margin-top:4px}
+  .who-go a{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid rgba(255,255,255,.35);border-radius:var(--r-md);background:rgba(255,255,255,.08);color:#fff;text-decoration:none;transition:background .15s}
+  .who-go a:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.6)}
+  .who-go a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .wg-ic{flex:none;display:inline-flex;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.16);align-items:center;justify-content:center}
+  .wg-ic svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .wg-t{display:flex;flex-direction:column;line-height:1.35;flex:1}
+  .wg-who{font-size:.8125rem;color:var(--band-sub)}
+  .wg-t b{font-size:1rem}
+  .wg-ar{font-size:1.5rem;line-height:1;opacity:.8}
+  @media (max-width:1023px){ .page-head.band.visit{grid-template-columns:minmax(0,1fr)} .who-go{flex-direction:row;flex-wrap:wrap;min-width:0} .who-go a{flex:1 1 200px} }
+  @media (max-width:767px){ .page-head.band .intro{font-size:1rem;margin:2px 0 4px} .who-go{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:2px} .who-go a{flex-direction:column;gap:4px;padding:8px 4px;text-align:center} .wg-who,.wg-ar{display:none} .wg-t b{font-size:.8125rem;line-height:1.3} .wg-ic{width:28px;height:28px} .wg-ic svg{width:16px;height:16px} }
 </style>
 </head>
 <body>
@@ -843,7 +938,7 @@
   <div class="container header-top">
     <div class="header-left">
       <a class="brand" href="#pc" id="brandLink">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="6" fill="var(--primary)"/><path d="M9 11h14M9 16h14M9 21h14" stroke="var(--btn-text)" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="7" fill="#256ef4"/><g transform="translate(0 .6)"><path d="M7.6 14.5v7.4a2 2 0 0 0 2 2h12.8a2 2 0 0 0 2-2v-7.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 5.2c0 0-4.4 5.2-4.4 8.2a4.4 4.4 0 0 0 8.8 0c0-3-4.4-8.2-4.4-8.2z" fill="#fff"/></g></svg>
         <span class="brand-name">빗물받이 모니터링</span>
         <span class="demo-tag">개념증명 데모</span>
       </a>
@@ -901,7 +996,8 @@
 <main id="main" tabindex="-1">
   <!-- ===================== 모니터링 (담당자 PC) ===================== -->
   <div class="container view" id="pcView">
-    <div class="page-head band">
+    <div class="page-head band visit">
+      <div class="v-main">
       <div class="ph-row">
         <h1>관악구 빗물받이 모니터링</h1>
         <details class="help">
@@ -909,12 +1005,23 @@
           <div class="help-body">
             <p><b>GA-001(신림동)은 실제 장치</b>로, ThingSpeak에서 15초마다 최신 값을 받아옵니다. 1분 넘게 새 값이 없으면 「통신 끊김」으로 표시됩니다.<span class="ts-err" id="tsErr"></span></p>
             <p>나머지 49대는 관악구 침수흔적·침수예상 구역에 설치를 가정한 가상 장치로, 모든 화면이 같은 값을 보는 시뮬레이션입니다.</p>
+            <p><b>상태 기준</b> 위험: 수위 2.1cm(마지노선) 이상 또는 수납함 가득 참 · 주의: 강우 감지(수위 0.4cm 이상) 또는 수납함 80% 이상 · 마지노선은 1.6cm 아래로 내려가야 풀려요.</p>
+            <p><b>와이핑</b> 수위가 높고 빨리 오를수록 자주 쓸어요(PD 제어). 실제 도입 기준은 물 없음 3시간 ~ 마지노선 30초이고, GA-001은 시연용 시험 설정(10초 ~ 3초)으로 움직여요.</p>
             <p>장치를 누르면 아래에 상세가 열리고, 지도를 한 번 누르면 마우스 휠로 확대·축소할 수 있어요.</p>
           </div>
         </details>
       </div>
+      <!-- KRDS 서비스 패턴 「방문」: 처음 온 사람이 서비스 목적을 바로 알 수 있는 한 줄 소개 -->
+      <p class="intro" id="svcIntro">넘치기 전에, 가야 할 곳만 알려 드립니다</p>
       <p class="meta"><span class="live" aria-hidden="true"></span>담당자 화면 · 마지막 갱신 <time id="clock" class="num">--:--:--</time></p>
       <ul class="srcs" id="dataSrc" aria-label="데이터 출처와 갱신 시각"></ul>
+      </div>
+      <!-- 방문 목적·사용자 유형별 바로가기(방문 패턴 05) -->
+      <nav class="who-go" aria-label="담당별 바로가기">
+        <a href="#ops"><span class="wg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span><span class="wg-t"><span class="wg-who">상황실 담당</span><b>상황실 큰 화면</b></span><span class="wg-ar" aria-hidden="true">›</span></a>
+        <a href="#field"><span class="wg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></span><span class="wg-t"><span class="wg-who">현장 담당</span><b>출동·조치 기록</b></span><span class="wg-ar" aria-hidden="true">›</span></a>
+        <a href="#history"><span class="wg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></span><span class="wg-t"><span class="wg-who">관리 계획</span><b>30일 이력·집중관리</b></span><span class="wg-ar" aria-hidden="true">›</span></a>
+      </nav>
     </div>
 
     <ul class="tiles kpi" aria-label="장치 상태 요약">
@@ -984,7 +1091,7 @@
       </div>
       <p class="applied" id="applied" aria-live="polite"></p>
       <div class="table-wrap">
-        <table>
+        <table class="stack">
           <caption>관악구 빗물받이 장치 상태 (장치번호를 누르면 상세 정보가 열립니다)</caption>
           <thead><tr>
             <th scope="col" data-col="id"><button type="button" class="sort" data-sort="id">장치<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 1.5 9 4.5M3 7.5 6 10.5 9 7.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></th>
@@ -1046,7 +1153,7 @@
       <section class="card" aria-labelledby="hTopH">
         <div class="card-head"><h2 id="hTopH">집중관리 후보</h2><span class="sub">30일간 위험이 잦은 순</span></div>
         <div class="table-wrap">
-          <table>
+          <table class="stack">
             <caption>위험 발생 횟수 상위 8개 장치</caption>
             <thead><tr><th scope="col" class="r">순위</th><th scope="col">장치</th><th scope="col" class="r">위험</th><th scope="col" class="r">주의</th><th scope="col" class="r">조치</th><th scope="col" class="r">평균 위험 도달</th></tr></thead>
             <tbody id="hTop"></tbody>
@@ -1082,12 +1189,13 @@
         <button type="button" class="btn" id="hReset">조건 초기화</button>
       </div>
       <div class="table-wrap">
-        <table>
+        <table class="stack">
           <caption>최근 30일 상태 변화와 조치 기록 (최신순)</caption>
           <thead><tr><th scope="col">일시</th><th scope="col">장치</th><th scope="col">동</th><th scope="col">종류</th><th scope="col">내용</th><th scope="col" class="r">위험 도달·대응 시간</th></tr></thead>
           <tbody id="hLog"></tbody>
         </table>
       </div>
+      <nav class="pg" id="hPager" aria-label="전체 기록 쪽 이동" hidden></nav>
     </section>
   </div>
 
@@ -1231,9 +1339,9 @@
     <div class="rec-btns"><button type="button" class="btn" id="corCancel">취소</button><button type="submit" class="btn primary" id="corOk">정정하기</button></div>
   </form>
 </dialog>
-<dialog class="rec-dlg" id="recDlg" aria-labelledby="recH">
+<dialog class="rec-dlg sheet" id="recDlg" aria-labelledby="recH">
   <form id="recForm" novalidate>
-    <h2 id="recH">조치 결과 기록</h2>
+    <div class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><h2 id="recH">조치 결과 기록</h2></div>
     <p class="rec-dev" id="recDev"></p>
     <fieldset id="recActs" aria-describedby="recErr">
       <legend>한 일 (해당하는 것 모두)</legend>
@@ -1261,6 +1369,7 @@
       </ul>
       <p><strong>빗물받이 모니터링</strong> · 이화여자대학교 캡스톤디자인 브라키오사우르스 조</p>
       <p>졸업 캡스톤디자인 개념증명 데모입니다. 실제 관악구청 서비스가 아니며, GA-001을 뺀 장치 49대와 지난 기록은 가상 데이터(모든 화면이 같은 값을 보는 시뮬레이션)입니다.</p>
+      <p class="f-contact">문의: 이화여대 캡스톤디자인 브라키오사우르스 조</p>   <!-- KRDS 방문 패턴 콘텐츠 유형 「연락처」 -->
     </div>
     <div class="f-col">
       <h2>데이터 출처</h2>
@@ -2389,7 +2498,8 @@
         '<span class="meter-sub">' + WSTATE[u.wstate || 0] + rateTxt +
           ' · 눈금: 강우 감지 ' + WL_TIER1.toFixed(1) + 'cm, 마지노선 ' + WL_OVER + 'cm · 빗금: ' + WL_SAT.toFixed(1) + 'cm 이상 측정 한계</span></div>' +
       '<div class="boxes">' + boxMeter(1, u.fill1, u.full1) + boxMeter(2, u.fill2, u.full2) + '</div>' +
-      (u.real && u.everData ? '<p class="note">와이퍼: ' + wiperText(u) + (u.wipeSec ? ' · 수위 PD 제어 와이핑 · 지금 간격 ' + wipeSecText(u.wipeSec) : '') + '</p>' : '') +
+      (u.real && u.everData ? '<p class="note">와이퍼: ' + wiperText(u) + (u.wipeSec ? ' · 수위 PD 제어 와이핑 · 지금 간격 ' + wipeSecText(u.wipeSec) +
+        (u.wipeSec < 30 ? '<br><span class="test-tag">시험 설정</span> 시연용으로 간격을 짧게 둔 값이에요(물 없음 10초 ~ 마지노선 3초). 실제 도입 때는 물 없음 3시간 ~ 마지노선 30초, 같은 PD 제어 식으로 수위와 상승 속도에 비례해요.' : '') : '') + '</p>' : '') +
       (!u.real ? '<p class="note">와이퍼: ' + wiperText(u) + ' · 주변 비 시간당 ' + Math.round(u.rain) + 'mm' + (SIM.realRain() ? '(출처: 기상청 실측 기반)' : '(장마철 가정)') + ' · 수위 PD 제어 와이핑 · 지금 간격 ' + wipeSecText(u.wipeSec || 10800) +
         '<br>정기 청소: 마지막 ' + mdhm(SIM.lastClean(u.idx, Date.now())) + ' · 다음 ' + mdhm(SIM.nextClean(u.idx, Date.now())) + ' (2주 1회 새벽, 가정)</p>' : '') +
       '<div class="actions">' +
@@ -2546,6 +2656,9 @@
     if (o && document.body.contains(o)) o.focus();
   });
   document.getElementById("recCancel").addEventListener("click", closeRecord);
+  recDlg.addEventListener("click", function(e){                        // 바텀시트: 바깥(오버레이)을 누르면 닫힘
+    if (e.target === recDlg && window.matchMedia("(max-width:767px)").matches) closeRecord();
+  });
   document.getElementById("recActs").addEventListener("change", function(){   // 고르면 오류 안내를 바로 지움
     if (document.querySelector('#recActs input:checked')){
       document.getElementById("recActs").removeAttribute("aria-invalid");
@@ -3320,6 +3433,80 @@
     return badge(st, KIND[type]);
   }
 
+
+  // ---------- KRDS 모달 닫기(X) · 표 세로 배치 이름표 · 스피너 ----------
+  (function(){
+    var CLOSE = {loginDlg:"loginClose", dspDlg:"dspCancel", hoDlg:"hoClose", trDlg:"trCancel", corDlg:"corCancel", recDlg:"recCancel"};
+    Object.keys(CLOSE).forEach(function(id){
+      var d = document.getElementById(id), c = document.getElementById(CLOSE[id]); if (!d || !c) return;
+      var h = d.querySelector("h2"), x = document.createElement("button");
+      x.type = "button"; x.className = "dlg-x no-print";
+      x.setAttribute("aria-label", (h ? h.textContent.trim() + " " : "") + "닫기");
+      x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      x.addEventListener("click", function(){ c.click(); });
+      d.appendChild(x);                                   // 대화상자의 맨 마지막 요소
+    });
+    // 표: 휴대폰 세로 배치 때 칸마다 열 제목을 붙임(머리글 글자를 그대로 씀)
+    document.querySelectorAll("table.stack").forEach(function(t){
+      var heads = [].map.call(t.querySelectorAll("thead th"), function(th){ return th.textContent.trim(); });
+      var tb = t.querySelector("tbody");
+      function label(){ [].forEach.call(tb.rows, function(r){ [].forEach.call(r.cells, function(td, i){ if (heads[i] && !td.hasAttribute("colspan")) td.setAttribute("data-label", heads[i]); }); }); }
+      label(); new MutationObserver(label).observe(tb, {childList: true});
+    });
+    // 스피너: 「…하는 중…」으로 바뀐 버튼에만 표시, 상태는 화면낭독기에 polite로 알림
+    var live = document.createElement("p"); live.className = "sr-only"; live.setAttribute("aria-live", "polite"); document.body.appendChild(live);
+    ["recOk", "dspOk", "trOk", "corOk"].forEach(watch);
+    function watch(id){
+      var b = typeof id === "string" ? document.getElementById(id) : id; if (!b) return;
+      new MutationObserver(function(){
+        var busy = / 중…$/.test(b.textContent.trim());
+        if (busy && b.getAttribute("aria-busy") !== "true"){ b.setAttribute("aria-busy", "true"); live.textContent = b.textContent.trim(); }
+        else if (!busy && b.hasAttribute("aria-busy")){ b.removeAttribute("aria-busy"); live.textContent = "처리를 마쳤습니다."; }
+      }).observe(b, {childList: true, characterData: true, subtree: true});
+    }
+  })();
+  // ---------- KRDS 페이지네이션 (전체 기록) ----------
+  var H_PAGE_SIZE = 20, hPage = 1, hPageKey = null;
+  var PG_ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // 숫자 목록: 말줄임 포함 PC 9칸(현재 앞뒤 2쪽, KRDS 최대 11칸), 휴대폰 7칸(현재 앞뒤 1쪽, KRDS 최대 7칸)
+  // 첫·끝 쪽은 항상 보여 전체 쪽 수를 알 수 있게 함. 말줄임(···)은 누를 수 없는 표시
+  function pageList(cur, total, narrow){
+    var w = narrow ? 1 : 2, slots = 2 * w + 5;
+    var a = [], i;
+    if (total <= slots){ for (i = 1; i <= total; i++) a.push(i); return a; }
+    var lo = cur - w, hi = cur + w;
+    if (lo <= 3){ lo = 2; hi = slots - 2; }
+    else if (hi >= total - 2){ hi = total - 1; lo = total - slots + 3; }
+    a.push(1); if (lo > 2) a.push(0);
+    for (i = lo; i <= hi; i++) a.push(i);
+    if (hi < total - 1) a.push(0); a.push(total);
+    return a;
+  }
+  var pgNarrow = window.matchMedia("(max-width:767px)");
+  function renderPager(total){
+    var nav = document.getElementById("hPager");
+    if (!total){ nav.hidden = true; nav.innerHTML = ""; return; }   // 기록이 없으면 숨김
+    nav.hidden = false;                                              // 1쪽뿐이면 비활성 상태로 같은 자리에 둠(KRDS 자주 묻는 질문)
+    var NEXT = PG_ARROW.replace('M12.5 5l-5 5 5 5', 'M7.5 5l5 5-5 5');
+    nav.innerHTML =
+      '<button type="button" class="pg-navi prev" data-pg="' + (hPage - 1) + '" aria-label="이전 페이지"' + (hPage === 1 ? ' disabled' : '') + '>' + PG_ARROW + '이전</button>' +
+      '<ul class="pg-links">' + pageList(hPage, total, pgNarrow.matches).map(function(n){
+        if (!n) return '<li class="pg-dot" aria-hidden="true">···</li>';
+        var name = (n === total && total > 1 ? '마지막 페이지, ' : '페이지 ') + n;
+        return n === hPage ? '<li><button type="button" class="pg-link" aria-current="true" aria-label="' + name + ', 현재 페이지" data-pg="' + n + '">' + n + '</button></li>'
+                           : '<li><button type="button" class="pg-link" aria-label="' + name + '" data-pg="' + n + '">' + n + '</button></li>';
+      }).join("") + '</ul>' +
+      '<button type="button" class="pg-navi next" data-pg="' + (hPage + 1) + '" aria-label="다음 페이지"' + (hPage === total ? ' disabled' : '') + '>다음' + NEXT + '</button>';
+  }
+  pgNarrow.addEventListener("change", function(){ if (view === "history") renderHistory(); });
+  document.getElementById("hPager").addEventListener("click", function(e){
+    var b = e.target.closest("[data-pg]"); if (!b || b.disabled || b.hasAttribute("aria-current")) return;
+    hPage = +b.getAttribute("data-pg"); renderHistory();
+    var sec = document.getElementById("logSection");
+    if (sec.getBoundingClientRect().top < 0) sec.scrollIntoView({block: "start"});
+    var cur = document.querySelector('#hPager [aria-current]'); if (cur) cur.focus();   // 키보드 사용자는 같은 자리에서 계속 이동
+  });
+
   function renderHistory(){
     var recs = allRecords();
     var n = {warn:0, crit:0, clean:0}, respSum = 0, respN = 0;
@@ -3394,8 +3581,13 @@
       if (hFilter.id && r.id !== hFilter.id) return false;
       return true;
     });
-    document.getElementById("hLogMeta").textContent = rows.length + "건" + (rows.length > 300 ? " 중 최근 300건 표시" : "");
-    document.getElementById("hLog").innerHTML = rows.length ? rows.slice(0, 300).map(function(r){
+    var fKey = hFilter.kind + "|" + hFilter.id;                 // 조건이 바뀌면 1쪽부터
+    if (fKey !== hPageKey){ hPageKey = fKey; hPage = 1; }
+    var pages = Math.max(1, Math.ceil(rows.length / H_PAGE_SIZE));
+    if (hPage > pages) hPage = pages;
+    document.getElementById("hLogMeta").textContent = rows.length + "건" + (rows.length ? " · " + hPage + "/" + pages + "쪽" : "");
+    renderPager(rows.length ? pages : 0);
+    document.getElementById("hLog").innerHTML = rows.length ? rows.slice((hPage - 1) * H_PAGE_SIZE, hPage * H_PAGE_SIZE).map(function(r){
       var extra = r.rise ? "위험 도달 " + fmtSec(r.rise) : (r.resp ? "대응 " + fmtDur(r.resp) : '-');
       return '<tr><td class="num">' + mdhm(r.t) + '</td><td class="num">' + r.id + '</td><td>' + esc(r.dong) + '</td>' +
         '<td>' + kindBadge(r.type) + '</td><td>' + esc(r.why) + (r.down ? '<span class="muted"> · 위험에서 내려옴</span>' : (r.rep ? '<span class="muted"> · 30분 안 재발(건수 제외)</span>' : '')) + '</td><td class="r">' + extra + '</td></tr>';
@@ -3740,7 +3932,7 @@
   function sendNotify(id, btn){
     if (needLogin(function(){ sendNotify(id, btn); })) return;
     var u = byId[id]; if (!u) return;
-    btn.disabled = true; btn.textContent = "보내는 중…";
+    btn.disabled = true; btn.textContent = "보내는 중…"; btn.setAttribute("aria-busy", "true");   // 화면을 다시 그리면 새 버튼으로 바뀌며 스피너도 사라짐
     fetch(SERVER_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify({action:"notify", token:auth.token, id:u.id, dong:u.dong, status:alertSt(u), reason:sensorReason(u) || reasonOf(u),
         since:u.since, basis:u.basis || "", src:u.real ? "실측 장치(ThingSpeak)" : "가상 장치(시뮬레이션)", dispatch:u.dispatch ? dispatchPlain(u.dispatch) : "", to:u.dispatch ? u.dispatch.to : "", ts:Date.now()})})
