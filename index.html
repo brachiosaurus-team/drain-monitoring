@@ -1024,7 +1024,7 @@
         <div class="table-wrap">
           <table>
             <caption>위험 발생 횟수 상위 8개 장치</caption>
-            <thead><tr><th scope="col" class="r">순위</th><th scope="col">장치</th><th scope="col" class="r">위험</th><th scope="col" class="r">주의</th><th scope="col" class="r">조치</th><th scope="col" class="r">평균 A→B 상승</th></tr></thead>
+            <thead><tr><th scope="col" class="r">순위</th><th scope="col">장치</th><th scope="col" class="r">위험</th><th scope="col" class="r">주의</th><th scope="col" class="r">조치</th><th scope="col" class="r">평균 위험 도달</th></tr></thead>
             <tbody id="hTop"></tbody>
           </table>
         </div>
@@ -1034,7 +1034,7 @@
         <ul class="uses">
           <li><b>집중관리 지점 선정</b><span>위험이 반복되는 장치를 집중관리 대상으로 지정하고 순찰을 늘립니다.</span></li>
           <li><b>청소 주기 조정</b><span>수납함이 차는 속도에 맞춰 장치마다 청소 주기를 다르게 잡습니다.</span></li>
-          <li><b>넘침 예측</b><span>A→B 상승 시간과 강우 기록을 모아 마지노선 도달 전에 경고하는 모델의 학습 데이터로 씁니다.</span></li>
+          <li><b>넘침 예측</b><span>위험 도달 시간(강우 감지 → 마지노선), 수위 상승 속도와 강우 기록을 모아 마지노선 도달 전에 경고하는 모델의 학습 데이터로 씁니다.</span></li>
         </ul>
       </section>
     </div>
@@ -1296,22 +1296,19 @@
   var OFFLINE_MS = 60000;        // 아두이노는 20초마다 보냄 → 1분 넘게 새 값이 없으면 통신 끊김
   var DONGS = ["보라매동","청림동","성현동","행운동","낙성대동","청룡동","은천동","중앙동","인헌동","남현동","서원동","신원동","서림동","신사동","신림동","난향동","조원동","대학동","삼성동","미성동","난곡동"];
 
-  // 수위 센서 2개(각 4cm) 사이 5cm 갭: 센서A 0~4cm, 갭 4~9cm, 센서B 9~13cm
-  var WATER_A_CM = 4, WATER_GAP_CM = 5, WATER_B_CM = 4;
-  var WATER_TOTAL_CM = WATER_A_CM + WATER_GAP_CM + WATER_B_CM;
-  var OVER_CM = WATER_A_CM + WATER_GAP_CM;
-  var A_PCT = WATER_A_CM / WATER_TOTAL_CM * 100;
-  var B_PCT = OVER_CM / WATER_TOTAL_CM * 100;
+  // 수위 센서 1개(길이 4cm, 11/29 센서 B는 침수 고장으로 뺌). 아두이노 곡선 보정과 같은 기준
+  //  · 실측 21점 곡선 맞춤: 유효 측정 0.4~2.3cm (0.4cm 미만은 물기와 구분 안 됨, 2.34cm부터 포화)
+  //  · 강우 감지(TIER1) 0.38cm(raw 440) · 마지노선 2.1cm(raw 약 705) · 해제 1.6cm(raw 약 674)
+  var WATER_CM = 4, WL_TIER1 = 0.38, WL_OVER = 2.1, WL_OVER_OFF = 1.6, WL_SAT = 2.34;
+  // 와이핑 P 제어(실배포 값): 물 없음 3시간에 1번 → 마지노선 30초에 1번, 그 사이는 수위에 비례한 빈도
+  var P_U0 = 1 / 180, P_UMAX = 2;      // 분당 횟수
+  function pWipeSec(level){
+    var e = clamp(level / WL_OVER, 0, 1);
+    return 60 / (P_U0 + (P_UMAX - P_U0) * e);
+  }
+  var WSTATE = ["마름", "물기만 남음(잠김 아님)", "잠김", "포화 · 측정 한계(예측값)"];
 
   function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
-  function sensorAPercent(level){ return level >= WATER_A_CM ? 100 : level / WATER_A_CM * 100; }
-  function sensorBPercent(level){ return level < OVER_CM ? 0 : clamp((level - OVER_CM) / WATER_B_CM * 100, 0, 100); }
-  // 갭 구간에서는 정확한 수위를 모르므로 센서A 경계에서 멈춰 그린다
-  function displayFillPercent(level){
-    if (sensorBPercent(level) > 0) return level / WATER_TOTAL_CM * 100;
-    if (sensorAPercent(level) >= 100) return A_PCT;
-    return level / WATER_TOTAL_CM * 100;
-  }
 
   function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   var seeded = rng(20261107);
@@ -1326,7 +1323,7 @@
       dong: i === 0 ? "신림동" : DONGS[Math.floor(seeded() * DONGS.length)],
       real: i === 0, hasRealData: false, x: 0, y: 0,
       level: 0, tier: "NORMAL", fill1: 0, fill2: 0, full1: false, full2: false, blocked: 0, rain: 0,
-      riseSeconds: null, updated: new Date(), status: "good", since: now0
+      riseSeconds: null, rate: 0, wipeSec: null, wstate: 0, updated: new Date(), status: "good", since: now0
     };
     var xy = pickXY(); u.x = xy[0]; u.y = xy[1];
     units.push(u);
@@ -1412,7 +1409,7 @@
   // GA-001은 시뮬레이션하지 않고 ThingSpeak 값만 쓴다. 첫 값이 오기 전에는 "통신 끊김(대기)"
   (function(u){
     u.everData = false; u.offline = true; u.level = 0; u.tier = "NORMAL"; u.fill1 = 0; u.fill2 = 0;
-    u.full1 = false; u.full2 = false; u.riseSeconds = null; u.blocked = 0; u.status = "off"; u.since = now0;
+    u.full1 = false; u.full2 = false; u.riseSeconds = null; u.rate = 0; u.wipeSec = null; u.wstate = 0; u.blocked = 0; u.status = "off"; u.since = now0;
   })(units[0]);
   var byId = {}; units.forEach(function(u){ byId[u.id] = u; });
 
@@ -1435,11 +1432,14 @@
   //  물리 규칙(아두이노 drain_wiper_with_water_sensor.ino와 같은 규칙)
   //  · 수위 = 하수관이 넘쳐 역류하는 높이(주변 비를 약 6분 늦게 따라감, 침수 위험 지점일수록 쉽게 참)
   //           + 입구로 들어온 물이 하수관으로 다 못 빠져 고이는 높이(쓰레기가 덮으면 줄어듦)
-  //  · 수위 단계: 0.3cm 이상 강우 감지(TIER1, 0.15cm 미만이면 해제)
-  //               센서B 25%(10cm) 이상 마지노선 → 한 번 더 치우고, 이후에도 5분마다 와이핑(입구 차단 없음, 11/28)
-  //               센서B 0%(9cm 미만)로 내려가면 마지노선 해제
+  //  · 수위: 내부 계산은 예전 0~13 눈금(s.L), 화면에는 LV_K(0.21)배 해서 센서 1개 기준 cm로 보여 줌
+  //           (예전 마지노선 10 → 2.1cm가 되도록 맞춤. 13 → 약 2.7cm)
+  //  · 수위 단계: 0.38cm 이상 강우 감지(TIER1, 0.3cm 미만이면 해제)
+  //               2.1cm 이상 마지노선 → 한 번 더 치우고, 이후 가장 빠른 간격(30초)으로 와이핑(입구 차단 없음, 11/28)
+  //               1.6cm 미만으로 내려가면 마지노선 해제 (11/29 센서 1개·곡선 보정 기준)
+  //  · 와이핑: 수위에 비례한 P 제어(11/29). 물 없음 3시간, 강우 감지 0.38cm에서 약 2분, 마지노선 30초
   //  · 쓰레기: 맑은 날에도 조금씩(담배꽁초·낙엽), 비가 오면 더 많이 입구 위에 쌓인다(장치마다 주변 환경에 따라 0.6~2.6배).
-  //            와이퍼가 돌 때(강우 중 5분마다, 평소 3시간마다) 와이퍼A는 수납함1, B는 수납함2로 쓸어 넣는다.
+  //            와이퍼가 돌 때(수위 비례 간격, 늘 A 먼저 → B) 와이퍼A는 수납함1, B는 수납함2로 쓸어 넣는다.
   //            수납함이 100%(150g)가 되면 그 와이퍼는 사람이 비우기 전까지 와이핑을 쉰다(입구를 막지는 않음).
   //            쉬는 쪽 입구 위에는 쓰레기가 계속 쌓여 물이 덜 들어간다.
   // =====================================================================
@@ -1453,7 +1453,14 @@
   var SCENARIO_MS = 3 * SIM_HOUR;                         // 시연 「호우 시나리오」 길이
   var WIPE_TIER1_STEPS = 75, WIPE_NORMAL_STEPS = 2700;    // 5분, 3시간 (아두이노 TIER1_INTERVAL, BASE_INTERVAL)
   var BOX_FULL_G = 150;                                   // 적재율 100% 무게(아두이노 FULL_WEIGHT)
-  var LV_TIER1_ON = 0.3, LV_TIER1_OFF = 0.15, LV_OVER_ON = OVER_CM + 0.25 * WATER_B_CM, LV_OVER_OFF = OVER_CM;
+  var LV_K = 0.21;                                        // 내부 눈금 → 화면 cm
+  var LV_TIER1_ON = WL_TIER1 / LV_K, LV_TIER1_OFF = 0.3 / LV_K, LV_OVER_ON = WL_OVER / LV_K, LV_OVER_OFF = WL_OVER_OFF / LV_K;
+  // P 제어 와이핑 간격(4초 칸 수). 물이 없으면 3시간, 마지노선이면 30초
+  function wipeSteps(s){
+    if (s.tier === 0) return WIPE_NORMAL_STEPS;
+    if (s.tier === 2) return Math.round(30 / 4);
+    return Math.max(1, Math.round(pWipeSec(s.L * LV_K) / 4));
+  }
   var VERIFY_STEPS = 3;                                   // 조치 기록 뒤 센서 값 3번(12초)으로 판단
   var DEBRIS_DRY_G_H = 0.3, DEBRIS_RAIN_G_MM = 0.4;
   // 발표용 상황에 쓰는 장치(번호-1): 서로 1km 넘게 떨어진 곳
@@ -1659,7 +1666,7 @@
       if (hydroOnly) return;
       var dg = (DEBRIS_DRY_G_H + DEBRIS_RAIN_G_MM * R) * p.df / 900;    // 4초 동안 쌓이는 쓰레기(g), 두 입구에 반씩
       s.GA += dg / 2; s.GB += dg / 2;
-      var every = s.tier >= 1 ? WIPE_TIER1_STEPS : WIPE_NORMAL_STEPS;
+      var every = wipeSteps(s);
       if (k - s.lastWipe >= every){ wipe(s); s.lastWipe = k; }
     }
     function applyTo(ev, i, s, k){
@@ -1775,7 +1782,7 @@
     // ---------- 이력: 지난 30일을 다시 계산 (모든 화면 같은 결과) ----------
     //  수납함·입구 쓰레기는 위 1시간 단위 계산과 같은 규칙(그래서 지금 화면의 수납함 값과 이어짐),
     //  수위는 5분마다 비를 재서 계산(하수관 6분 지연, 수위 상승 45초·하강 150초 → 5분 칸에서는 거의 평형).
-    //  마지노선에 닿은 때는 그 장치만 4초 단위로 다시 계산해 A→B 상승 시간을 구한다.
+    //  마지노선에 닿은 때는 그 장치만 4초 단위로 다시 계산해 위험 도달 시간(강우 감지 → 마지노선)을 구한다.
     var H_N = 12, H_DT = SIM_HOUR / H_N;
     var LAG_RL = 1 - Math.pow(89 / 90, 75), RISE_L = 1 - Math.pow(41 / 45, 75), FALL_L = 1 - Math.pow(146 / 150, 75);
     function fineCrit(i, tc, s, y){
@@ -1980,9 +1987,19 @@
   // 시뮬레이션 값 → 화면용 장치 값
   function readSim(u){
     var s = SIM.unit(u.idx);
-    u.level = s.L; u.tier = TIER_NAME[s.tier]; u.fill1 = s.b1; u.fill2 = s.b2; u.full1 = s.f1; u.full2 = s.f2;
+    var lv = s.L * LV_K, tNow = SIM.k() * SIM_STEP_MS;
+    // 상승 속도(cm/분): 직전 값과 비교해 부드럽게
+    if (u._pt != null && tNow - u._pt >= 3000 && tNow - u._pt <= 60000){
+      var r = (lv - u._pl) / ((tNow - u._pt) / 60000);
+      if (Math.abs(lv - u._pl) > 0.5) u.rate = 0;          // 시연 조작처럼 한 번에 바뀐 값은 속도로 보지 않음
+      else u.rate = u.rate + (r - u.rate) * 0.3;
+    } else if (u._pt == null || tNow - u._pt > 60000) u.rate = 0;
+    if (u._pt == null || tNow !== u._pt){ u._pl = lv; u._pt = tNow; }
+    u.level = lv; u.tier = TIER_NAME[s.tier]; u.fill1 = s.b1; u.fill2 = s.b2; u.full1 = s.f1; u.full2 = s.f2;
+    u.wstate = lv < 0.02 ? 0 : (s.tier === 0 ? 1 : (lv >= WL_SAT ? 3 : 2));
+    u.wipeSec = s.tier === 0 ? 3 * 3600 : (s.tier === 2 ? 30 : pWipeSec(lv));
     u.blocked = (s.blkA ? 1 : 0) + (s.blkB ? 2 : 0); u.riseSeconds = s.rise; u.rain = s.R;
-    u.updated = new Date(SIM.k() * SIM_STEP_MS); u.simSince = s.stK * SIM_STEP_MS;
+    u.updated = new Date(tNow); u.simSince = s.stK * SIM_STEP_MS;
   }
   SIM.advanceTo(simK(now0));
   units.forEach(function(u){ if (u.real) return; readSim(u); u.status = statusOf(u); u.since = u.simSince; });
@@ -2064,7 +2081,10 @@
     return "가상 장치(시뮬레이션 · 모든 화면 같은 값)";
   }
   // 와이퍼 상태: 수납함이 가득 차면 그쪽 와이퍼만 와이핑을 쉼(입구 차단 기능은 11/28에 뺌)
-  function wiperText(u){ return u.full1 && u.full2 ? "와이퍼A·B 쉼(수납함 1·2 가득 참)" : u.full1 ? "와이퍼A 쉼(수납함1 가득 참)" : u.full2 ? "와이퍼B 쉼(수납함2 가득 참)" : "정상 작동"; }
+  //  11/29: 와이퍼B가 바닥 기울기로 들려 쓰레기에 걸리므로 늘 A 먼저 → B
+  function wiperText(u){ return u.full1 && u.full2 ? "와이퍼A·B 쉼(수납함 1·2 가득 참)" : u.full1 ? "와이퍼A 쉼(수납함1 가득 참) · B만 동작" : u.full2 ? "와이퍼B 쉼(수납함2 가득 참) · A만 동작" : "정상 작동 · A 먼저 → B"; }
+  function fmtSec(sec){ sec = Math.round(sec); return sec >= 60 ? Math.floor(sec / 60) + "분" + (sec % 60 ? " " + (sec % 60) + "초" : "") : sec + "초"; }
+  function wipeSecText(sec){ return sec >= 3600 ? Math.round(sec / 3600) + "시간" : (sec >= 120 ? Math.round(sec / 60) + "분" : Math.round(sec) + "초"); }
 
   // ---------- 화면 상태 ----------
   var selectedId = null;
@@ -2094,19 +2114,22 @@
       checkOffline(); render();
     });
   }
-  // ThingSpeak 필드 → 화면 값 (아두이노 코드의 field1~8 정의와 같음)
+  // ThingSpeak 필드 → 화면 값 (아두이노 코드의 field1~8 정의와 같음, 11/29 수위센서 1개로 바꾸며 2·7·8 용도 변경)
+  //  field1 보정 수위(4cm 기준 %) · field2 상승 속도(cm/분 x100) · field3 단계 · field4·5 적재율 · field6 FULL
+  //  field7 지금 와이핑 간격(초, P 제어) · field8 수위 상태(0 마름, 1 물기, 2 잠김, 3 포화)
   function applyReal(u, d){
-    var waterA = num(d.field1), tier = num(d.field3), full = num(d.field6);
+    var water = num(d.field1), tier = num(d.field3), full = num(d.field6);
     u.everData = true;
     u.updated = new Date(d.created_at);
     u.entryId = num(d.entry_id);
-    u.level = waterA / 100 * WATER_A_CM;       // 센서 B 설치 전: 센서 A(0~4cm) 값만 반영
+    u.level = water / 100 * WATER_CM;
     u.tier = tier >= 2 ? "OVERFLOW" : (tier >= 1 ? "TIER1" : "NORMAL");
-    u.overflowBySensorA = tier >= 2;           // 지금은 센서 A 맨 위를 마지노선으로 판단
     u.fill1 = num(d.field4); u.fill2 = num(d.field5);
     u.full1 = (full & 1) === 1; u.full2 = (full & 2) === 2;
-    u.riseSeconds = num(d.field7) || null;
-    u.blocked = num(d.field8);
+    u.rate = num(d.field2) / 100;
+    u.wipeSec = num(d.field7) || null;
+    u.wstate = clamp(Math.round(num(d.field8)), 0, 3);
+    u.riseSeconds = null; u.blocked = 0;
   }
   function checkOffline(){
     var u = byId[REAL_UNIT_ID];
@@ -2317,7 +2340,9 @@
     var el = document.getElementById("detail");
     if (!u){ el.innerHTML = '<p class="empty">목록이나 지도에서 장치를 선택하세요.</p>'; return; }
     var waterCls = u.tier === "OVERFLOW" ? "crit" : (u.tier === "TIER1" ? "warn" : "");
-    var gapUnknown = sensorAPercent(u.level) >= 100 && sensorBPercent(u.level) === 0;
+    var satPct = WL_SAT / WATER_CM * 100;
+    var lvShow = u.wstate === 3 ? "약 " + u.level.toFixed(1) : u.level.toFixed(2);
+    var rateTxt = (u.wstate >= 2 && Math.abs(u.rate) >= 0.01) ? ' · ' + (u.rate > 0 ? "상승 +" : "하강 ") + u.rate.toFixed(2) + 'cm/분' : '';
     function boxMeter(n, v, full){
       var cls = full || v >= 100 ? "crit" : (v >= 80 ? "warn" : "box");
       return '<div class="meter"><div class="meter-label">수납함' + n + ' 적재율<b>' + Math.round(v) + '%</b></div>' +
@@ -2334,17 +2359,15 @@
         '<p class="detail-src">' + sourceText(u) + ' · 마지막 갱신 <span class="num">' + fmtTime(u.updated) + '</span></p>' +
         '<p class="detail-src">설치 근거: ' + esc(u.basis || "-") + '</p></div>' +
         badge(u.status, LABEL[u.status] + (u.status !== "good" ? " · " + durText(u) : "")) + '</div>' +
-      '<div class="meter"><div class="meter-label">수위 (센서A·B, 사이 갭 ' + WATER_GAP_CM + 'cm)<b>' + u.level.toFixed(1) + ' / ' + WATER_TOTAL_CM + 'cm</b></div>' +
-        '<div class="track"><div class="gap-band" style="left:' + A_PCT + '%;width:' + (B_PCT - A_PCT) + '%"></div>' +
-        '<div class="fill ' + waterCls + '" style="width:' + displayFillPercent(u.level) + '%"></div>' +
-        '<div class="tick" style="left:' + A_PCT + '%"></div><div class="tick" style="left:' + B_PCT + '%"></div></div>' +
-        '<span class="meter-sub">센서A ' + Math.round(sensorAPercent(u.level)) + '% · 센서B ' + Math.round(sensorBPercent(u.level)) + '%' +
-          (gapUnknown ? ' · 갭 구간이라 정확한 수위는 알 수 없음' : '') +
-          (u.riseSeconds != null && u.tier !== "NORMAL" ? ' · A→B 상승 ' + u.riseSeconds + '초' : '') +
-          (u.overflowBySensorA ? ' · 센서 B 설치 전이라 센서 A 맨 위를 마지노선으로 판단' : '') + '</span></div>' +
+      '<div class="meter"><div class="meter-label">수위 (센서 1개 · 0~' + WATER_CM + 'cm)<b>' + lvShow + 'cm</b></div>' +
+        '<div class="track"><div class="gap-band" style="left:' + satPct + '%;width:' + (100 - satPct) + '%" title="측정 한계(포화)"></div>' +
+        '<div class="fill ' + waterCls + '" style="width:' + clamp(u.level / WATER_CM * 100, 0, 100) + '%"></div>' +
+        '<div class="tick" style="left:' + (WL_TIER1 / WATER_CM * 100) + '%"></div><div class="tick" style="left:' + (WL_OVER / WATER_CM * 100) + '%"></div></div>' +
+        '<span class="meter-sub">' + WSTATE[u.wstate || 0] + rateTxt +
+          ' · 눈금: 강우 감지 ' + WL_TIER1.toFixed(1) + 'cm, 마지노선 ' + WL_OVER + 'cm · 빗금: ' + WL_SAT.toFixed(1) + 'cm 이상 측정 한계</span></div>' +
       '<div class="boxes">' + boxMeter(1, u.fill1, u.full1) + boxMeter(2, u.fill2, u.full2) + '</div>' +
-      (u.real && u.everData ? '<p class="note">와이퍼: ' + wiperText(u) + '</p>' : '') +
-      (!u.real ? '<p class="note">와이퍼: ' + wiperText(u) + ' · 주변 비 시간당 ' + Math.round(u.rain) + 'mm' + (SIM.realRain() ? '(출처: 기상청 실측 기반)' : '(장마철 가정)') + (u.tier !== "NORMAL" ? ' · 5분마다 와이핑' : ' · 3시간마다 와이핑') +
+      (u.real && u.everData ? '<p class="note">와이퍼: ' + wiperText(u) + (u.wipeSec ? ' · 수위 비례 와이핑(P 제어) · 지금 간격 ' + wipeSecText(u.wipeSec) : '') + '</p>' : '') +
+      (!u.real ? '<p class="note">와이퍼: ' + wiperText(u) + ' · 주변 비 시간당 ' + Math.round(u.rain) + 'mm' + (SIM.realRain() ? '(출처: 기상청 실측 기반)' : '(장마철 가정)') + ' · 수위 비례 와이핑(P 제어) · 지금 간격 ' + wipeSecText(u.wipeSec || 10800) +
         '<br>정기 청소: 마지막 ' + mdhm(SIM.lastClean(u.idx, Date.now())) + ' · 다음 ' + mdhm(SIM.nextClean(u.idx, Date.now())) + ' (2주 1회 새벽, 가정)</p>' : '') +
       '<div class="actions">' +
         (u.dispatch ? '<p class="dsp-line">' + dispatchText(u.dispatch) + '</p>'
@@ -3340,7 +3363,7 @@
       return '<tr><td class="r">' + (i + 1) + '</td>' +
         '<td><button type="button" class="link-btn" data-hid="' + a.id + '">' + a.id + '</button> ' + esc(a.dong) + (a.crit >= 3 ? '<span class="hot">집중관리 후보</span>' : '') + '</td>' +
         '<td class="r">' + a.crit + '</td><td class="r">' + a.warn + '</td><td class="r">' + a.clean + '</td>' +
-        '<td class="r">' + (a.rn ? Math.round(a.rs / a.rn) + '초' : '-') + '</td></tr>';
+        '<td class="r">' + (a.rn ? fmtSec(Math.round(a.rs / a.rn)) : '-') + '</td></tr>';
     }).join("");
 
     var rows = recs.filter(function(r){
@@ -3350,7 +3373,7 @@
     });
     document.getElementById("hLogMeta").textContent = rows.length + "건" + (rows.length > 300 ? " 중 최근 300건 표시" : "");
     document.getElementById("hLog").innerHTML = rows.length ? rows.slice(0, 300).map(function(r){
-      var extra = r.rise ? "A→B " + r.rise + "초" : (r.resp ? "대응 " + fmtDur(r.resp) : '-');
+      var extra = r.rise ? "위험 도달 " + fmtSec(r.rise) : (r.resp ? "대응 " + fmtDur(r.resp) : '-');
       return '<tr><td class="num">' + mdhm(r.t) + '</td><td class="num">' + r.id + '</td><td>' + esc(r.dong) + '</td>' +
         '<td>' + kindBadge(r.type) + '</td><td>' + esc(r.why) + (r.down ? '<span class="muted"> · 위험에서 내려옴</span>' : (r.rep ? '<span class="muted"> · 30분 안 재발(건수 제외)</span>' : '')) + '</td><td class="r">' + extra + '</td></tr>';
     }).join("") : '<tr><td colspan="6" class="muted" style="text-align:center">조건에 맞는 기록이 없습니다. 조건 초기화를 눌러 주세요.</td></tr>';
