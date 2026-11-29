@@ -1300,10 +1300,11 @@
   //  · 실측 21점 곡선 맞춤: 유효 측정 0.4~2.3cm (0.4cm 미만은 물기와 구분 안 됨, 2.34cm부터 포화)
   //  · 강우 감지(TIER1) 0.38cm(raw 440) · 마지노선 2.1cm(raw 약 705) · 해제 1.6cm(raw 약 674)
   var WATER_CM = 4, WL_TIER1 = 0.38, WL_OVER = 2.1, WL_OVER_OFF = 1.6, WL_SAT = 2.34;
-  // 와이핑 P 제어(실배포 값): 물 없음 3시간에 1번 → 마지노선 30초에 1번, 그 사이는 수위에 비례한 빈도
-  var P_U0 = 1 / 180, P_UMAX = 2;      // 분당 횟수
-  function pWipeSec(level){
-    var e = clamp(level / WL_OVER, 0, 1);
+  // 와이핑 PD 제어(실배포 값): 물 없음 3시간에 1번 → 마지노선 30초에 1번
+  //   빈도 u = u0 + Kp x (수위 + Td x 상승 속도), Td = 0.5분. 상승 속도는 오를 때만 반영(아두이노와 같음)
+  var P_U0 = 1 / 180, P_UMAX = 2, PD_TD = 0.5;      // 분당 횟수, 미분 시간(분)
+  function pWipeSec(level, rate){
+    var e = clamp((level + PD_TD * Math.max(rate || 0, 0)) / WL_OVER, 0, 1);
     return 60 / (P_U0 + (P_UMAX - P_U0) * e);
   }
   var WSTATE = ["마름", "물기만 남음(잠김 아님)", "잠김", "포화 · 측정 한계(예측값)"];
@@ -1437,7 +1438,7 @@
   //  · 수위 단계: 0.38cm 이상 강우 감지(TIER1, 0.3cm 미만이면 해제)
   //               2.1cm 이상 마지노선 → 한 번 더 치우고, 이후 가장 빠른 간격(30초)으로 와이핑(입구 차단 없음, 11/28)
   //               1.6cm 미만으로 내려가면 마지노선 해제 (11/29 센서 1개·곡선 보정 기준)
-  //  · 와이핑: 수위에 비례한 P 제어(11/29). 물 없음 3시간, 강우 감지 0.38cm에서 약 2분, 마지노선 30초
+  //  · 와이핑: PD 제어(11/29). 빈도 = u0 + Kp x (수위 + 30초 x 상승 속도). 물 없음 3시간 ~ 마지노선 30초
   //  · 쓰레기: 맑은 날에도 조금씩(담배꽁초·낙엽), 비가 오면 더 많이 입구 위에 쌓인다(장치마다 주변 환경에 따라 0.6~2.6배).
   //            와이퍼가 돌 때(수위 비례 간격, 늘 A 먼저 → B) 와이퍼A는 수납함1, B는 수납함2로 쓸어 넣는다.
   //            수납함이 100%(150g)가 되면 그 와이퍼는 사람이 비우기 전까지 와이핑을 쉰다(입구를 막지는 않음).
@@ -1459,7 +1460,7 @@
   function wipeSteps(s){
     if (s.tier === 0) return WIPE_NORMAL_STEPS;
     if (s.tier === 2) return Math.round(30 / 4);
-    return Math.max(1, Math.round(pWipeSec(s.L * LV_K) / 4));
+    return Math.max(1, Math.round(pWipeSec(s.L * LV_K, s.rt) / 4));
   }
   var VERIFY_STEPS = 3;                                   // 조치 기록 뒤 센서 값 3번(12초)으로 판단
   var DEBRIS_DRY_G_H = 0.3, DEBRIS_RAIN_G_MM = 0.4;
@@ -1654,7 +1655,9 @@
       var q = R * p.vul * open / p.qcap;
       var Hl = 4 * clampS((q - 0.6) / 0.6, 0, 1.5);                        // 입구로 들어와 고이는 높이
       var Lt = Ss + Hl * (1 - Ss / 13); if (Lt > 13) Lt = 13;
+      var Lp = s.L;
       s.L += (Lt - s.L) * (Lt > s.L ? 4 / 45 : 4 / 150);
+      s.rt = (s.rt || 0) + ((s.L - Lp) * LV_K * 15 - (s.rt || 0)) * 0.4;     // 상승 속도(cm/분), 약 10초 평균 (D 제어용)
       // 수위 단계 (아두이노 handleWaterState와 같은 순서)
       var prevTier = s.tier;
       if (!s.over){
@@ -1988,16 +1991,10 @@
   function readSim(u){
     var s = SIM.unit(u.idx);
     var lv = s.L * LV_K, tNow = SIM.k() * SIM_STEP_MS;
-    // 상승 속도(cm/분): 직전 값과 비교해 부드럽게
-    if (u._pt != null && tNow - u._pt >= 3000 && tNow - u._pt <= 60000){
-      var r = (lv - u._pl) / ((tNow - u._pt) / 60000);
-      if (Math.abs(lv - u._pl) > 0.5) u.rate = 0;          // 시연 조작처럼 한 번에 바뀐 값은 속도로 보지 않음
-      else u.rate = u.rate + (r - u.rate) * 0.3;
-    } else if (u._pt == null || tNow - u._pt > 60000) u.rate = 0;
-    if (u._pt == null || tNow !== u._pt){ u._pl = lv; u._pt = tNow; }
+    u.rate = Math.abs(s.rt || 0) > 5 ? 0 : (s.rt || 0);     // 상승 속도(cm/분). 시연 조작으로 한 번에 바뀐 값은 속도로 보지 않음
     u.level = lv; u.tier = TIER_NAME[s.tier]; u.fill1 = s.b1; u.fill2 = s.b2; u.full1 = s.f1; u.full2 = s.f2;
     u.wstate = lv < 0.02 ? 0 : (s.tier === 0 ? 1 : (lv >= WL_SAT ? 3 : 2));
-    u.wipeSec = s.tier === 0 ? 3 * 3600 : (s.tier === 2 ? 30 : pWipeSec(lv));
+    u.wipeSec = s.tier === 0 ? 3 * 3600 : (s.tier === 2 ? 30 : pWipeSec(lv, u.rate));
     u.blocked = (s.blkA ? 1 : 0) + (s.blkB ? 2 : 0); u.riseSeconds = s.rise; u.rain = s.R;
     u.updated = new Date(tNow); u.simSince = s.stK * SIM_STEP_MS;
   }
@@ -2366,8 +2363,8 @@
         '<span class="meter-sub">' + WSTATE[u.wstate || 0] + rateTxt +
           ' · 눈금: 강우 감지 ' + WL_TIER1.toFixed(1) + 'cm, 마지노선 ' + WL_OVER + 'cm · 빗금: ' + WL_SAT.toFixed(1) + 'cm 이상 측정 한계</span></div>' +
       '<div class="boxes">' + boxMeter(1, u.fill1, u.full1) + boxMeter(2, u.fill2, u.full2) + '</div>' +
-      (u.real && u.everData ? '<p class="note">와이퍼: ' + wiperText(u) + (u.wipeSec ? ' · 수위 비례 와이핑(P 제어) · 지금 간격 ' + wipeSecText(u.wipeSec) : '') + '</p>' : '') +
-      (!u.real ? '<p class="note">와이퍼: ' + wiperText(u) + ' · 주변 비 시간당 ' + Math.round(u.rain) + 'mm' + (SIM.realRain() ? '(출처: 기상청 실측 기반)' : '(장마철 가정)') + ' · 수위 비례 와이핑(P 제어) · 지금 간격 ' + wipeSecText(u.wipeSec || 10800) +
+      (u.real && u.everData ? '<p class="note">와이퍼: ' + wiperText(u) + (u.wipeSec ? ' · 수위 PD 제어 와이핑 · 지금 간격 ' + wipeSecText(u.wipeSec) : '') + '</p>' : '') +
+      (!u.real ? '<p class="note">와이퍼: ' + wiperText(u) + ' · 주변 비 시간당 ' + Math.round(u.rain) + 'mm' + (SIM.realRain() ? '(출처: 기상청 실측 기반)' : '(장마철 가정)') + ' · 수위 PD 제어 와이핑 · 지금 간격 ' + wipeSecText(u.wipeSec || 10800) +
         '<br>정기 청소: 마지막 ' + mdhm(SIM.lastClean(u.idx, Date.now())) + ' · 다음 ' + mdhm(SIM.nextClean(u.idx, Date.now())) + ' (2주 1회 새벽, 가정)</p>' : '') +
       '<div class="actions">' +
         (u.dispatch ? '<p class="dsp-line">' + dispatchText(u.dispatch) + '</p>'
