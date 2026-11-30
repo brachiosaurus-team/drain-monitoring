@@ -927,6 +927,50 @@
   .wg-ar{font-size:1.5rem;line-height:1;opacity:.8}
   @media (max-width:1023px){ .page-head.band.visit{grid-template-columns:minmax(0,1fr)} .who-go{flex-direction:row;flex-wrap:wrap;min-width:0} .who-go a{flex:1 1 200px} }
   @media (max-width:767px){ .page-head.band .intro{font-size:1rem;margin:2px 0 4px} .who-go{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:2px} .who-go a{flex-direction:column;gap:4px;padding:8px 4px;text-align:center} .wg-who,.wg-ar{display:none} .wg-t b{font-size:.8125rem;line-height:1.3} .wg-ic{width:28px;height:28px} .wg-ic svg{width:16px;height:16px} }
+
+  /* ===== 첫 화면 히어로(방문 패턴): 머리말 h1 · 큰 한 줄 소개 · 바로가기 · 우리 시스템 그림 / 상태 줄은 띠 밖 ===== */
+  .page-head.band.visit{grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px 48px;align-items:center;padding-top:40px}
+  .page-head.band.visit h1{font-size:1rem;font-weight:700;color:var(--band-sub);letter-spacing:.02em}
+  .page-head.band.visit .help>summary{width:24px;height:24px;font-size:.8125rem}
+  .page-head.band.visit .intro{font-size:2.125rem;line-height:1.3;margin:6px 0 24px;letter-spacing:-.01em}
+  .page-head.band.visit .who-go{flex-direction:row;flex-wrap:wrap;min-width:0}
+  .page-head.band.visit .who-go a{flex:1 1 180px}
+  .v-art svg{width:100%;height:auto;display:block}
+  .v-art text{fill:#fff;font:700 13px var(--font);text-anchor:middle}
+  .v-art text.sm{fill:var(--band-sub);font-weight:400;font-size:11.5px}
+  .art-a .st circle{fill:rgba(255,255,255,.1);stroke:rgba(255,255,255,.45);stroke-width:1.5}
+  .v-art .ln{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .v-art .ln.th{stroke-width:3}
+  .v-art .fl{fill:#ffc95c}
+  .v-art .ar{fill:none;stroke:var(--band-sub);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sys-status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin:-8px 0 20px;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .sys-status .meta{font-size:.875rem}
+  .sys-status .srcs{margin:0}
+  .sys-status .live{background:#1f8f4e}
+  @media (max-width:1023px){ .page-head.band.visit{grid-template-columns:minmax(0,1fr)} .v-art{display:none} .page-head.band.visit .intro{font-size:1.75rem} }
+  @media (max-width:767px){ .page-head.band.visit{padding-top:24px} .page-head.band.visit .intro{font-size:1.375rem;margin:4px 0 14px} .page-head.band.visit .who-go a{flex:none} .sys-status{margin:-4px 0 16px;gap:4px 12px} }
+
+  /* ===== 신청 패턴: 처리 단계 표시 · 완료 화면 ===== */
+  .p-steps li{text-align:center}
+  .p-steps small{font-size:.75rem;font-weight:400;color:var(--text-3);font-variant-numeric:tabular-nums}
+  .p-steps li.now small{color:var(--link);font-weight:700}
+  .p-steps li.skipped::before{background:var(--surface);border:2px dashed var(--border)}
+  .d-steps{margin:12px 0 4px;padding:12px 8px 8px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2)}
+  .d-steps .f-steps{margin:0}
+  .done-view{display:flex;flex-direction:column;gap:14px;padding:28px 24px 24px;overflow-y:auto;min-height:0}
+  .done-view[hidden]{display:none}
+  .dv-head{display:flex;align-items:center;gap:12px;padding-right:40px}
+  .dv-head h2{margin:0;font-size:1.375rem;padding-right:0}
+  .dv-head h2:focus{outline:none}
+  .dv-ic{flex:none;width:40px;height:40px;border-radius:50%;background:#e8f7ee;display:inline-flex;align-items:center;justify-content:center}
+  .dv-ic svg{width:24px;height:24px;fill:none;stroke:#1f8f4e;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  :root[data-mode="hc"] .dv-ic{background:#0b2e1a} :root[data-mode="hc"] .dv-ic svg{stroke:#7ee2a8}
+  .dv-lead{margin:0;color:var(--text)}
+  .dv-sum{margin:0;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);display:grid;gap:6px}
+  .dv-sum div{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:8px}
+  .dv-sum dt{color:var(--text-2);font-weight:700} .dv-sum dd{margin:0}
+  .done-view .rec-btns{margin:0 -24px -24px}
+  @media (max-width:767px){ .done-view{padding:28px 20px 0} .done-view .rec-btns{margin:0 -20px;position:sticky;bottom:0} .done-view .rec-btns .btn{flex:1} }
 </style>
 </head>
 <body>
@@ -1013,15 +1057,25 @@
       </div>
       <!-- KRDS 서비스 패턴 「방문」: 처음 온 사람이 서비스 목적을 바로 알 수 있는 한 줄 소개 -->
       <p class="intro" id="svcIntro">넘치기 전에, 가야 할 곳만 알려 드립니다</p>
-      <p class="meta"><span class="live" aria-hidden="true"></span>담당자 화면 · 마지막 갱신 <time id="clock" class="num">--:--:--</time></p>
-      <ul class="srcs" id="dataSrc" aria-label="데이터 출처와 갱신 시각"></ul>
-      </div>
+
       <!-- 방문 목적·사용자 유형별 바로가기(방문 패턴 05) -->
       <nav class="who-go" aria-label="담당별 바로가기">
         <a href="#ops"><span class="wg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span><span class="wg-t"><span class="wg-who">상황실 담당</span><b>상황실 큰 화면</b></span><span class="wg-ar" aria-hidden="true">›</span></a>
         <a href="#field"><span class="wg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></span><span class="wg-t"><span class="wg-who">현장 담당</span><b>출동·조치 기록</b></span><span class="wg-ar" aria-hidden="true">›</span></a>
         <a href="#history"><span class="wg-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/></svg></span><span class="wg-t"><span class="wg-who">관리 계획</span><b>30일 이력·집중관리</b></span><span class="wg-ar" aria-hidden="true">›</span></a>
       </nav>
+      </div>
+      <!-- 우리 시스템이 하는 일(히어로 그림): 3단계 아이콘 -->
+      <div class="v-art" aria-hidden="false">
+        <svg class="art-a" viewBox="0 0 360 200" role="img" aria-label="수위 측정, 와이퍼가 이물질을 쓸어 담음, 넘치기 전에 알림의 3단계">
+          <g class="st"><circle cx="58" cy="78" r="42"/><path class="ln" d="M36 84c7-6 14 6 22 0s15 6 22 0"/><path class="ln" d="M36 96c7-6 14 6 22 0s15 6 22 0"/><path class="ln th" d="M58 50v24"/><path class="ln" d="M52 56h12M52 64h8"/></g>
+          <g class="st"><circle cx="180" cy="78" r="42"/><path class="ln th" d="M152 98h56"/><path class="ln" d="M180 98 162 62"/><path class="ln th" d="M156 58l12 8"/><circle class="fl" cx="198" cy="92" r="3"/><circle class="fl" cx="206" cy="88" r="2.4"/><rect class="ln" x="196" y="100" width="18" height="10" rx="2"/></g>
+          <g class="st"><circle cx="302" cy="78" r="42"/><path class="ln th" d="M290 92V76a12 12 0 0 1 24 0v16l4 5h-32z"/><path class="ln" d="M298 102a4 4 0 0 0 8 0"/><path class="ln" d="M322 62a16 16 0 0 1 4 10M282 62a16 16 0 0 0-4 10"/></g>
+          <path class="ar" d="M106 78h22M228 78h22"/><path class="ar" d="M124 72l6 6-6 6M246 72l6 6-6 6"/>
+          <text x="58" y="146">수위 측정</text><text x="180" y="146">와이퍼가 쓸어 담음</text><text x="302" y="146">넘치기 전 알림</text>
+          <text class="sm" x="58" y="166">1초마다</text><text class="sm" x="180" y="166">빨리 차오를수록 자주</text><text class="sm" x="302" y="166">위험한 곳만 출동</text>
+        </svg>
+      </div>
     </div>
 
     <ul class="tiles kpi" aria-label="장치 상태 요약">
@@ -1030,6 +1084,11 @@
       <li class="tile warn" id="tileWarn"><div class="k-head"><span class="l">주의</span><span class="k-ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 19.5H3z"/></svg></span></div><span class="v num"><span id="tWarn">0</span><span class="k-d" id="tWarnD"></span></span><span class="s" id="tWarnS">강우 감지 · 수납함 80% 이상</span></li>
       <li class="tile off" id="tileOff"><div class="k-head"><span class="l">통신 끊김 · 확인 대기</span><span class="k-ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 5-2.7M14.6 9.9A10 10 0 0 1 19 12.5M8.2 15.6a5.4 5.4 0 0 1 3.8-1.6"/><circle cx="12" cy="18.6" r=".8" fill="currentColor"/><path d="M4 4l16 16"/></svg></span></div><span class="v num"><span id="tOff">0</span><small class="k-sub"> · <span id="tChk">0</span></small></span><span class="s" id="tOffS">통신 끊김 · 조치 확인 대기</span></li>
     </ul>
+    <!-- 시스템 상태(방문 패턴 04: 서비스 소개와 분리) -->
+    <div class="sys-status">
+      <p class="meta"><span class="live" aria-hidden="true"></span>담당자 화면 · 마지막 갱신 <time id="clock" class="num">--:--:--</time></p>
+      <ul class="srcs" id="dataSrc" aria-label="데이터 출처와 갱신 시각"></ul>
+    </div>
 
     <div class="body-grid">
       <div class="right-col">
@@ -1356,6 +1415,15 @@
     <div><label class="fl" for="recWho">담당자 (선택)</label><input type="text" id="recWho" maxlength="20" autocomplete="off" placeholder="예) 기동반 1조" aria-describedby="recWhoHelp"><p class="rec-note" id="recWhoHelp">기록은 로그인한 학교 계정 사용자만 볼 수 있고, 로그인한 이름이 함께 남아요. 담당자 칸에는 조·역할 이름을 적어 주세요.</p></div>
     <p class="rec-note">기록하면 바로 "정상"이 되지 않고 <b>조치 확인 대기</b>로 바뀝니다. 센서가 다음 값을 보내 정상으로 확인되면 정상으로 돌아가고, 여전히 이상하면 다시 알립니다.</p>
     <div class="rec-btns"><button type="button" class="btn" id="recCancel">취소</button><button type="submit" class="btn primary" id="recOk">기록하기</button></div>
+  </form>
+</dialog>
+<!-- KRDS 로그인 패턴 「서비스 이용」(필수): 세션 만료 전 안내 + 시간 연장하기·로그아웃하기 -->
+<dialog class="rec-dlg" id="expDlg" aria-labelledby="expH" aria-describedby="expP">
+  <form id="expForm" method="dialog">
+    <h2 id="expH">로그인이 곧 끝나요</h2>
+    <p id="expP">보안을 위해 학교 계정 로그인은 약 1시간 동안 유지돼요. <b><span id="expLeft" class="num">2:00</span></b> 뒤에 자동으로 로그아웃되고, 그 뒤에는 기록·출동 요청을 남길 수 없어요.</p>
+    <p class="rec-note">연장하면 학교 계정으로 다시 확인한 뒤 계속 쓸 수 있어요. 기록 창을 쓰는 중이었다면 연장한 뒤 「기록하기」를 눌러 주세요.</p>
+    <div class="rec-btns"><button type="button" class="btn" id="expOut">로그아웃하기</button><button type="button" class="btn primary" id="expMore">시간 연장하기</button></div>
   </form>
 </dialog>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -2502,6 +2570,7 @@
         (u.wipeSec < 30 ? '<br><span class="test-tag">시험 설정</span> 시연용으로 간격을 짧게 둔 값이에요(물 없음 10초 ~ 마지노선 3초). 실제 도입 때는 물 없음 3시간 ~ 마지노선 30초, 같은 PD 제어 식으로 수위와 상승 속도에 비례해요.' : '') : '') + '</p>' : '') +
       (!u.real ? '<p class="note">와이퍼: ' + wiperText(u) + ' · 주변 비 시간당 ' + Math.round(u.rain) + 'mm' + (SIM.realRain() ? '(출처: 기상청 실측 기반)' : '(장마철 가정)') + ' · 수위 PD 제어 와이핑 · 지금 간격 ' + wipeSecText(u.wipeSec || 10800) +
         '<br>정기 청소: 마지막 ' + mdhm(SIM.lastClean(u.idx, Date.now())) + ' · 다음 ' + mdhm(SIM.nextClean(u.idx, Date.now())) + ' (2주 1회 새벽, 가정)</p>' : '') +
+      (u.dispatch || u.verify ? '<div class="d-steps">' + procSteps(u) + '</div>' : '') +
       '<div class="actions">' +
         (u.dispatch ? '<p class="dsp-line">' + dispatchText(u.dispatch) + '</p>'
                     : '<button type="button" class="btn primary" data-act="dispatch"' + (u.status === "good" || u.verify ? ' disabled aria-disabled="true"' : '') + '>현장 출동 요청</button>') +
@@ -2692,9 +2761,11 @@
       u.dispatch = null;
       u.verify = {rid:r.rid, ts:now, entry:u.entryId || 0};
       setStatus(u, statusOf(u), now);
-      closeRecord();
-      toast(u.id + " 조치를 기록했어요. 센서 확인을 기다리는 중이에요.");
       render();
+      showDone(recDlg, {title:"조치를 기록했어요", goId:u.id,
+        rows:[["장치", u.id + " " + esc(u.dong)], ["한 일", acts.map(function(a){ return ACT_LABEL[a]; }).join(", ")], ["기록 시각", hhmm(now)], ["담당자", esc(r.who)]],
+        steps:procSteps(u, r), lead:"센서가 다음 값을 보내 정상으로 확인되면 「정상」으로 바뀌어요. 여전히 이상하면 다시 알려요.",
+        note:"잘못 기록했다면 현장 화면 「확인 대기」에서 「정정」으로 고치거나 취소할 수 있어요."});
     }, 400);
   });
   var toastTimer = null;
@@ -2991,6 +3062,30 @@
     setInterval(function(){
       if (auth.token && auth.exp * 1000 - Date.now() < 5 * 60000 && window.google && google.accounts && google.accounts.id) google.accounts.id.prompt();
     }, 60000);
+    // 조용히 못 받았으면 만료 2분 전에 안내 창(KRDS: 최소 20초 전, 연장·로그아웃 버튼)
+    var expDlg = document.getElementById("expDlg"), expWarned = 0;
+    function expClose(){ if (expDlg.open){ if (expDlg.close) expDlg.close(); else expDlg.removeAttribute("open"); } }
+    setInterval(function(){
+      if (!auth.token){ expClose(); return; }
+      var left = auth.exp * 1000 - Date.now();
+      if (left <= 0){ expClose(); clearAuth(); renderAuth(); render(); toast("로그인 시간이 끝나 로그아웃됐어요. 기록하려면 다시 로그인해 주세요."); return; }
+      if (left < 120000 && expWarned !== auth.exp && !expDlg.open){
+        expWarned = auth.exp;
+        if (expDlg.showModal) expDlg.showModal(); else expDlg.setAttribute("open", "");
+        document.getElementById("expMore").focus();
+      }
+      if (expDlg.open){
+        if (left >= 120000){ expClose(); return; }             // 그 사이 새 토큰을 받음
+        var sec = Math.ceil(left / 1000);
+        document.getElementById("expLeft").textContent = Math.floor(sec / 60) + ":" + ("0" + sec % 60).slice(-2);
+      }
+    }, 1000);
+    document.getElementById("expOut").addEventListener("click", function(){ expClose(); document.getElementById("logoutBtn").click(); });
+    document.getElementById("expMore").addEventListener("click", function(){
+      expClose();
+      if (window.google && google.accounts && google.accounts.id) google.accounts.id.prompt();
+      openLogin("시간을 연장하려면 학교 계정으로 다시 확인해 주세요.");
+    });
   }
 
   // ---------- 출동 요청 → 출발 ----------
@@ -3020,6 +3115,32 @@
   function closeDispatch(){ if (dspDlg.open){ if (dspDlg.close) dspDlg.close(); else dspDlg.removeAttribute("open"); } }
   dspDlg.addEventListener("close", function(){ var o = dspOpener; dspOpener = null; if (o && document.body.contains(o)) o.focus(); else { var d = document.getElementById("detail"); if (d && !d.closest("[hidden]")) d.focus({preventScroll:true}); } });
   document.getElementById("dspCancel").addEventListener("click", closeDispatch);
+  // ---------- KRDS 신청 패턴 「완료 단계」(필수): 제출 뒤 창 안에서 완료 화면 + 핵심 요약 + 진행 상황 보기 ----------
+  function showDone(dlg, o){
+    var form = dlg.querySelector("form"), v = dlg.querySelector(".done-view");
+    if (!v){ v = document.createElement("div"); v.className = "done-view"; dlg.insertBefore(v, dlg.querySelector(".dlg-x")); }
+    v.innerHTML = '<div class="dv-head"><span class="dv-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+        '<h2 tabindex="-1">' + o.title + '</h2></div>' +
+      (o.lead ? '<p class="dv-lead">' + o.lead + '</p>' : '') +
+      '<dl class="dv-sum">' + o.rows.filter(function(x){ return x[1]; }).map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join("") + '</dl>' +
+      (o.steps || '') + (o.note ? '<p class="rec-note">' + o.note + '</p>' : '') +
+      '<div class="rec-btns">' + (o.goId ? '<button type="button" class="btn" data-dv="go">진행 상황 보기</button>' : '') + '<button type="button" class="btn primary" data-dv="close">닫기</button></div>';
+    form.hidden = true; v.hidden = false;
+    v.onclick = function(e){
+      var b = e.target.closest("[data-dv]"); if (!b) return;
+      var go = b.getAttribute("data-dv") === "go";
+      if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+      if (go) goProgress(o.goId);
+    };
+    v.querySelector("h2").focus();
+  }
+  function resetDone(dlg){ var v = dlg.querySelector(".done-view"), f = dlg.querySelector("form"); if (v){ v.hidden = true; v.innerHTML = ""; } if (f) f.hidden = false; }
+  function goProgress(id){
+    if (view === "field"){ var c = document.querySelector('#fieldView [data-card="' + id + '"]'); if (c){ c.scrollIntoView({behavior:"smooth", block:"center"}); c.focus({preventScroll:true}); } }
+    else { if (view !== "pc") location.hash = "#pc"; select(id, true); }
+  }
+  [dspDlg, recDlg, document.getElementById("trDlg"), document.getElementById("corDlg")].forEach(function(d){ if (d) d.addEventListener("close", function(){ resetDone(d); }); });
+
   document.getElementById("dspForm").addEventListener("submit", function(e){
     e.preventDefault();
     var ok = document.getElementById("dspOk"); if (ok.disabled) return;
@@ -3032,9 +3153,10 @@
       u.dispatch = {ts:now, to:to, note:note, startAt:null};
       sendEvent("dispatch", u.id, {ts:now, to:to, note:note});
       actionLog.push({id:u.id, time:fmtTime(new Date(now)), ts:now, kind:"dispatch", text:"현장 출동 요청 → " + to + (note ? " · " + note : "")});
-      closeDispatch();
-      toast(u.id + " 출동을 " + to + "에 요청했어요.");
       render();
+      showDone(dspDlg, {title:"출동을 요청했어요", goId:u.id,
+        rows:[["장치", u.id + " " + esc(u.dong)], ["요청 대상", esc(to)], ["요청 시각", hhmm(now)], ["요청 내용", esc(note)]],
+        steps:procSteps(u), note:"담당자가 현장 화면에서 「접수」하면 접수 시각이, 「출발」하면 「출동 중」이 모든 화면에 보여요. 소관이 아니면 다른 담당에게 넘길 수 있어요."});
     }, 400);
   });
   function startDispatch(id){
@@ -3088,9 +3210,10 @@
     u.dispatch.to = to; u.dispatch.accAt = null; u.dispatch.accNo = ""; u.dispatch.startAt = null;
     sendEvent("transfer", u.id, {ts:now, from:from, to:to, reason:reason});
     actionLog.push({id:u.id, time:fmtTime(new Date(now)), ts:now, kind:"dispatch", text:"출동 요청 이송 " + from + " → " + to + " · " + reason});
-    closeTransfer();
-    toast(u.id + " 출동 요청을 " + to + "에 넘겼어요.");
     render();
+    showDone(document.getElementById("trDlg"), {title:"출동 요청을 넘겼어요", goId:u.id,
+      rows:[["장치", u.id + " " + esc(u.dong)], ["넘긴 곳", esc(from) + " → " + esc(to)], ["사유", esc(reason)], ["시각", hhmm(now)]],
+      steps:procSteps(u), note:"넘긴 기록과 사유는 지워지지 않고 남아요. 새 담당이 접수하면 접수 시각이 보여요."});
   });
   // 조치 기록 정정 (시행규칙 제14조: 원래 내용을 알 수 있게 남기고, 고친 사람이 표시)
   var corFor = null, corOpener = null, corDlg = document.getElementById("corDlg");
@@ -3127,9 +3250,10 @@
     var c = {kind:kind, acts:kind === "edit" ? acts : null, reason:reason, ts:now, by:(SHARED && auth.name) || ""};
     sendEvent("correct", r.id, {rid:r.rid, kind:kind, acts:c.acts, reason:reason, ts:now});
     applyCorrection(u, r.rid, c);
-    closeCorrect();
-    toast(r.id + " 기록을 " + (kind === "cancel" ? "취소" : "정정") + "했어요. 원래 기록은 줄을 그어 남겨 두었어요.");
     render();
+    showDone(document.getElementById("corDlg"), {title:"기록을 " + (kind === "cancel" ? "취소" : "정정") + "했어요",
+      rows:[["장치", r.id + " " + esc(r.dong)], ["정정 내용", kind === "cancel" ? "기록 취소" : acts.map(function(a){ return ACT_LABEL[a]; }).join(", ")], ["사유", esc(reason)], ["시각", hhmm(now)]],
+      note:"원래 기록은 지우지 않고 줄을 그어 남겼어요(정정한 사람·사유·시각 함께)."});
   });
   function applyCorrection(u, rid, c){
     var r = findRecord(rid) || pastRec[rid];
@@ -3227,11 +3351,25 @@
   function kakaoTo(u){ return "https://map.kakao.com/link/to/" + encodeURIComponent(u.id + " " + u.dong) + "," + u.ll[0] + "," + u.ll[1]; }
   function sinceText(t){ var m = Math.floor((Date.now() - t) / 60000); return m < 1 ? "방금" : (m < 60 ? m + "분 전" : Math.floor(m / 60) + "시간 " + (m % 60) + "분 전"); }
   // 현장 카드: 출동 단계(요청 → 접수 → 출발 → 기록)와 수납함 막대
-  function fSteps(d){
-    var st = [["요청", true], ["접수", !!d.accAt || !!d.startAt], ["출발", !!d.startAt], ["기록", false]], cur = -1;
-    st.forEach(function(x, i){ if (!x[1] && cur < 0) cur = i; });
-    return '<ol class="f-steps" aria-label="출동 단계">' + st.map(function(x, i){
-      return '<li class="' + (x[1] ? "done" : i === cur ? "now" : "") + '"' + (i === cur ? ' aria-current="step"' : '') + '>' + x[0] + '</li>';
+  // KRDS 신청 패턴 「신청 상태·진행 상태 명확히」(필수): 요청 → 접수 → 출동 → 조치 기록 → 센서 확인
+  function verifyRecord(u){ var r = null; if (u && u.verify) records.forEach(function(x){ if (x.rid === u.verify.rid) r = x; }); return r; }
+  function procSteps(u, r){
+    var st;
+    if (u.verify){
+      r = r || verifyRecord(u); if (!r) return '';
+      st = r.reqAt ? [["요청", r.reqAt], ["접수", r.accAt, 1], ["출동", r.startAt, 1], ["조치 기록", r.ts], ["센서 확인", null]]
+                   : [["조치 기록", r.ts], ["센서 확인", null]];
+    } else if (u.dispatch){
+      var d = u.dispatch;
+      st = [["요청", d.ts], ["접수", d.accAt || (d.startAt ? d.startAt : null)], ["출동", d.startAt], ["조치 기록", null], ["센서 확인", null]];
+    } else return '';
+    var cur = -1;
+    st.forEach(function(x, i){ if (!x[1] && cur < 0 && !(x[2] && st.slice(i + 1).some(function(y){ return y[1]; }))) cur = i; });
+    return '<ol class="f-steps p-steps" aria-label="처리 단계">' + st.map(function(x, i){
+      var skip = !x[1] && x[2] && i < cur;
+      var cls = x[1] ? "done" : skip ? "skipped" : i === cur ? "now" : "";
+      return '<li class="' + cls + '"' + (i === cur ? ' aria-current="step"' : '') + '>' + x[0] +
+        '<small>' + (x[1] ? hhmm(x[1]) : skip ? "건너뜀" : i === cur ? "진행 중" : "&nbsp;") + '</small></li>';
     }).join("") + '</ol>';
   }
   function fBox(n, v, full){
@@ -3267,11 +3405,11 @@
     var html;
     if (fTab === "need"){
       html = need.length ? need.map(function(u){
-        return '<li class="f-card ' + u.status + '">' +
+        return '<li class="f-card ' + u.status + '" data-card="' + u.id + '" tabindex="-1">' +
           '<div class="f-top">' + badge(u.status) + (u.dispatch ? '<span class="f-tag">' + dispatchStage(u.dispatch) + '</span>' : '') + '<span class="f-dur">' + durText(u) + '</span></div>' +
           '<h2 class="f-title"><span class="num">' + u.id + '</span> ' + esc(u.dong) + '</h2>' +
           '<p class="f-why">' + reasonOf(u) + '</p>' +
-          (u.dispatch ? fSteps(u.dispatch) + '<p class="f-meta"><b>' + esc(u.dispatch.to) + '</b> · ' + dispatchFlow(u.dispatch) + (u.dispatch.note ? ' · ' + esc(u.dispatch.note) : '') + '</p>' : '') +
+          (u.dispatch ? procSteps(u) + '<p class="f-meta"><b>' + esc(u.dispatch.to) + '</b> · ' + dispatchFlow(u.dispatch) + (u.dispatch.note ? ' · ' + esc(u.dispatch.note) : '') + '</p>' : '') +
           (u.fill1 >= 50 || u.fill2 >= 50 ? '<div class="f-boxes">' + fBox(1, u.fill1, u.full1) + fBox(2, u.fill2, u.full2) + '</div>' : '') +
           '<p class="f-meta">' + (u.real ? "실증 장치" : "가상 장치") + ' · ' + esc(u.basis || "") + '</p>' +
           '<div class="f-btns"><a class="btn f-map" href="' + kakaoTo(u) + '" target="_blank" rel="noopener" title="길찾기 (카카오맵, 새 창)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="sr-only">길찾기 (카카오맵, 새 창)</span></a>' +
@@ -3287,9 +3425,10 @@
     } else if (fTab === "chk"){
       html = chk.length ? chk.map(function(u){
         var r = null; records.forEach(function(x){ if (u.verify && x.rid === u.verify.rid) r = x; });
-        return '<li class="f-card chk">' +
+        return '<li class="f-card chk" data-card="' + u.id + '" tabindex="-1">' +
           '<div class="f-top">' + badge("chk") + '<span class="f-dur">' + (r ? sinceText(r.ts) + ' 기록' : '') + '</span></div>' +
           '<h2 class="f-title"><span class="num">' + u.id + '</span> ' + esc(u.dong) + '</h2>' +
+          (r ? procSteps(u, r) : '') +
           (r ? '<p class="f-why">' + r.acts.map(function(a){ return ACT_LABEL[a]; }).join(", ") + '</p>' +
                '<p class="f-meta">' + hhmm(r.ts) + (r.who ? ' · ' + esc(r.who) : '') + (r.memo ? ' · ' + esc(r.memo) : '') + '</p>' +
                '<p class="f-meta">조치 전: ' + LABEL[r.beforeSt] + (r.before ? ' · ' + esc(r.before) : '') + '</p>' +
