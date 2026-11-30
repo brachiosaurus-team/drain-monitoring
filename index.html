@@ -668,7 +668,7 @@
   .k-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--track);margin-top:auto;gap:2px}
   .k-bar i{display:block;height:100%}
   .k-bar i.good{background:#b1b8be} .k-bar i.warn{background:var(--warn-solid)} .k-bar i.crit{background:var(--crit-solid)} .k-bar i.off{background:#58616a} .k-bar i.chk{background:var(--info-icon)}
-  .tile.warn .k-ic{background:var(--warn-tint);color:var(--warn-ink)}
+  .tile.warn .k-ic{background:var(--warn-badge-bg);color:var(--warn-badge-text)}   /* 주의 노랑을 배지·지도와 같은 화사한 노랑으로 통일(진한 글자로 대비 확보) */
   .tile.crit .k-ic{background:var(--crit-tint);color:var(--crit-text)}
   .tile.off .k-ic{background:var(--off-tint);color:var(--text-2)}
   .tile.good .k-ic{background:#eaf6ec;color:#228738}
@@ -748,7 +748,7 @@
   .o-count .l{font-size:clamp(.9375rem,1vw,1.1875rem);color:var(--text-2)}
   .o-count .v{font-size:clamp(2.25rem,3.2vw,3.75rem);line-height:1.05}
   .o-count .s{font-size:clamp(.8125rem,.85vw,1rem);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .o-count.warn .k-ic{background:var(--warn-tint);color:var(--warn-icon)} .o-count.warn.on{background:var(--surface)} .o-count.warn.on .v{color:var(--warn-icon)}
+  .o-count.warn .k-ic{background:var(--warn-badge-bg);color:var(--warn-badge-text)} .o-count.warn.on{background:var(--surface)} .o-count.warn.on .v{color:var(--warn-icon)}
   .o-count.crit .k-ic{background:var(--crit-tint);color:var(--crit-icon)}
   .o-count.crit.on{background:var(--crit-solid);border-color:var(--crit-solid)}
   .o-count.crit.on .l,.o-count.crit.on .v,.o-count.crit.on .s{color:#fff}
@@ -988,6 +988,28 @@
   /* KRDS 방문 패턴 07 · 신청 패턴: 새 창으로 여는 링크에 시각적 단서 */
   svg.ext{width:.85em;height:.85em;margin-left:3px;vertical-align:-.05em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .login-gain{margin:0;padding:10px 14px;border-radius:var(--r-md);background:var(--info-bg);color:var(--text);font-size:.9375rem}
+
+  /* ===== 이력 그래프(dataviz 기준): 상태색 2개(검증 통과값) + 강수 1색, 가는 표시·실선 격자·직접 이름표·마우스 툴팁·표 보기 ===== */
+  :root{--c-crit:#de3412;--c-warn:#ffb114;--c-rain:#3b8fe8;--c-bar-op:1;--c-bar-op2:.85}   /* 주의 = 사이트 전체와 같은 KRDS warning-30. 흰 바탕 대비가 낮아(1.8:1) 툴팁·직접 이름표·표 보기로 보완 */
+  :root[data-mode="hc"]{--c-crit:#e4502f;--c-warn:#ffb114;--c-rain:#5b9df2;--c-bar-op:1;--c-bar-op2:.9}
+  .hc-insight{margin:0 0 10px;font-size:1rem;color:var(--text)}
+  .hc-insight b{font-weight:700}
+  .hc-legend{margin:0 0 8px;font-size:.875rem;gap:6px 18px}
+  .hc-legend li{gap:6px}
+  .hc-chart{position:relative}
+  .hc-chart svg:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:6px}
+  .hc-tip{position:absolute;top:6px;z-index:2;display:flex;flex-direction:column;gap:2px;min-width:150px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);box-shadow:0 4px 16px rgba(0,0,0,.12);font-size:.875rem;color:var(--text-2);pointer-events:none}
+  .hc-tip>b{color:var(--text);font-size:.9375rem;margin-bottom:2px}
+  .hc-tip span{display:flex;align-items:center;gap:6px}
+  .hc-tip span b{color:var(--text)}
+  .hc-tip i{width:8px;height:8px;border-radius:2px;flex:none}
+  .hc-tip small{color:var(--text-3)}
+  .hc-tip em{font-style:normal}
+  .hc-hint{margin:6px 0 0;font-size:.8125rem;color:var(--text-3)}
+  .hc-table{margin-top:10px}
+  .hc-table summary{cursor:pointer;color:var(--link);font-weight:700;font-size:.9375rem;padding:6px 0}
+  .hc-table .table-wrap{max-height:22rem}
+  .hc-table table{min-width:0}
 </style>
 </head>
 <body>
@@ -1219,14 +1241,17 @@
       <ul class="srcs" id="histSrc" aria-label="이력 자료 출처"></ul>
     </div>
 
-    <section class="card" aria-labelledby="hChartH">
-      <div class="card-head"><h2 id="hChartH">일별 주의·위험 발생</h2><span class="sub">비 온 날에 몰리는지 보세요 · 막대에 마우스를 올리면 그날 강수량</span></div>
-      <div class="chart" id="hChart"></div>
-      <ul class="legend">
-        <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="12" height="12" rx="2" fill="var(--rain)" stroke="var(--border)"/><rect x="5" y="1" width="4" height="5" fill="var(--info-icon)" opacity=".55"/></svg>비 온 날(1mm 이상) · 막대는 강수량</li>
-        <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="var(--warn-icon)"/></svg>주의</li>
-        <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="var(--crit-icon)"/></svg>위험</li>
+    <section class="card hc-card" aria-labelledby="hChartH">
+      <div class="card-head"><h2 id="hChartH">하루 위험·주의 발생과 강수량</h2><span class="sub">비가 많이 온 날 위험·주의가 함께 늘어나는지 봅니다</span></div>
+      <p class="hc-insight" id="hInsight"></p>
+      <ul class="legend hc-legend" aria-label="범례">
+        <li><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 9C6 9 8 3 11 3s5 6 10 6V12H1z" fill="var(--c-crit)" fill-opacity=".2"/><path d="M1 9C6 9 8 3 11 3s5 6 10 6" fill="none" stroke="var(--c-crit)" stroke-width="2" stroke-linecap="round"/></svg>위험(건)</li>
+        <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="1" width="6" height="11" rx="2" fill="var(--c-warn)" style="fill-opacity:var(--c-bar-op)"/></svg>주의(건)</li>
+        <li><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="3" width="6" height="9" rx="2" fill="var(--c-rain)" style="fill-opacity:var(--c-bar-op2)"/></svg>강수량(mm, 아래 그래프)</li>
       </ul>
+      <div class="chart hc-chart" id="hChart"><div class="hc-tip" id="hTip" hidden></div></div>
+      <p class="hc-hint">날짜 위에 마우스를 올리거나(휴대폰은 누르기) 그래프를 선택한 뒤 ← → 키로 날마다 수치를 볼 수 있어요.</p>
+      <details class="hc-table"><summary>표로 보기</summary><div class="table-wrap"><table><caption>최근 30일 날짜별 위험·주의 발생과 강수량</caption><thead><tr><th scope="col">날짜</th><th scope="col" class="r">위험</th><th scope="col" class="r">주의</th><th scope="col" class="r">강수량(mm)</th><th scope="col">강수량 출처</th></tr></thead><tbody id="hChartRows"></tbody></table></div></details>
     </section>
 
     <div class="hist-grid">
@@ -3694,6 +3719,125 @@
     var cur = document.querySelector('#hPager [aria-current]'); if (cur) cur.focus();   // 키보드 사용자는 같은 자리에서 계속 이동
   });
 
+
+  // ---------- 이력 그래프: 위 = 위험(선·점)·주의(얇은 막대), 아래 = 강수량(막대), x축 공유(두 축을 한 그래프에 겹치지 않음) ----------
+  var hcDays = [], hcIdx = -1;
+  function renderHistChart(days){
+    hcDays = days;
+    var cw = (document.getElementById("hChart").clientWidth || 760), W = Math.max(320, Math.min(760, cw)), narrow = W < 560;   // 좁은 화면은 실제 폭으로 그려 글자가 작아지지 않게
+    var L = 32, Rm = narrow ? 50 : 54, pw = W - L - Rm, band = pw / days.length;
+    var aT = 14, aH = narrow ? 150 : 168, gap = 34, bT = aT + aH + gap, bH = narrow ? 46 : 54, H = bT + bH + 28;
+    var bw = Math.min(8, band * 0.36);
+    var maxA = 1, maxR = 5; days.forEach(function(x){ maxA = Math.max(maxA, x.warn, x.crit); maxR = Math.max(maxR, x.rain); });
+    var st = maxA > 100 ? 50 : maxA > 40 ? 20 : maxA > 16 ? 10 : maxA > 8 ? 4 : 2, topA = Math.ceil(maxA / st) * st;
+    var topR = Math.ceil(maxR / 10) * 10;
+    function ya(v){ return aT + aH - v / topA * aH; }
+    function yr(v){ return bT + bH - v / topR * bH; }
+    function cx(i){ return L + i * band + band / 2; }
+    var F = ' font-family="var(--font)"', s = '';
+    // 오늘 칸 표시(아주 옅게)
+    s += '<rect x="' + (L + (days.length - 1) * band) + '" y="' + aT + '" width="' + band + '" height="' + (bT + bH - aT) + '" fill="var(--surface-2)"/>';
+    // 격자(가는 실선) + 눈금
+    for (var v = 0; v <= topA; v += st){
+      s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + ya(v) + '" y2="' + ya(v) + '" stroke="var(--line)" stroke-width="1"/>' +
+           '<text x="' + (L - 8) + '" y="' + (ya(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--text-3)"' + F + '>' + v + '</text>';
+    }
+    s += '<text x="' + L + '" y="' + (bT - 10) + '" font-size="11" font-weight="700" fill="var(--text-2)"' + F + '>강수량 mm</text>';
+    s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + yr(topR) + '" y2="' + yr(topR) + '" stroke="var(--line)"/>' +
+         '<text x="' + (L - 8) + '" y="' + (yr(topR) + 4) + '" text-anchor="end" font-size="11" fill="var(--text-3)"' + F + '>' + topR + '</text>';
+    // 주의: 얇은 막대(위쪽만 둥글게)
+    function colPath(x, y0, y1, w){ var h = y0 - y1; if (h <= 0) return ''; var r = Math.min(3, w / 2, h);
+      return 'M' + (x - w / 2) + ' ' + y0 + 'V' + (y1 + r) + 'Q' + (x - w / 2) + ' ' + y1 + ' ' + (x - w / 2 + r) + ' ' + y1 + 'H' + (x + w / 2 - r) + 'Q' + (x + w / 2) + ' ' + y1 + ' ' + (x + w / 2) + ' ' + (y1 + r) + 'V' + y0 + 'Z'; }
+    var pW = '', pR = '';
+    days.forEach(function(x, i){
+      if (x.warn) pW += colPath(cx(i), ya(0), ya(x.warn), bw);
+      if (x.rain >= 0.1) pR += colPath(cx(i), yr(0), Math.min(yr(0) - 1.5, yr(x.rain)), bw);
+    });
+    s += '<path d="' + pW + '" fill="var(--c-warn)" style="fill-opacity:var(--c-bar-op)"/>' + '<path d="' + pR + '" fill="var(--c-rain)" style="fill-opacity:var(--c-bar-op2)"/>';
+    // 위험: 부드러운 곡선(단조 3차, 값이 튀지 않게) + 아래로 옅어지는 면. 점은 가장 높은 날과 마우스 위치에만
+    var P = days.map(function(x, i){ return [cx(i), ya(x.crit)]; });
+    function smooth(pts){
+      var n = pts.length, d = [], m = [], i;
+      for (i = 0; i < n - 1; i++) d[i] = (pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]);
+      m[0] = d[0]; m[n - 1] = d[n - 2];
+      for (i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+      for (i = 0; i < n - 1; i++){ if (!d[i]){ m[i] = m[i + 1] = 0; continue; } var a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b; if (h > 9){ var t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; } }
+      var out = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+      for (i = 0; i < n - 1; i++){ var dx = (pts[i + 1][0] - pts[i][0]) / 3;
+        out += 'C' + (pts[i][0] + dx).toFixed(1) + ' ' + (pts[i][1] + m[i] * dx).toFixed(1) + ' ' + (pts[i + 1][0] - dx).toFixed(1) + ' ' + (pts[i + 1][1] - m[i + 1] * dx).toFixed(1) + ' ' + pts[i + 1][0].toFixed(1) + ' ' + pts[i + 1][1].toFixed(1); }
+      return out;
+    }
+    var curve = smooth(P);
+    s += '<defs><linearGradient id="hcFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c-crit)" stop-opacity=".28"/><stop offset="1" stop-color="var(--c-crit)" stop-opacity="0"/></linearGradient></defs>';
+    s += '<path d="' + curve + 'L' + P[P.length - 1][0] + ' ' + ya(0) + 'L' + P[0][0] + ' ' + ya(0) + 'Z" fill="url(#hcFill)"/>';
+    s += '<path d="' + curve + '" fill="none" stroke="var(--c-crit)" stroke-width="1.75" stroke-opacity=".9" stroke-linejoin="round" stroke-linecap="round"/>';
+    var pk = 0; days.forEach(function(x, i){ if (x.crit > days[pk].crit) pk = i; });
+    if (days[pk].crit) s += '<circle cx="' + P[pk][0] + '" cy="' + P[pk][1] + '" r="4" fill="var(--c-crit)" stroke="var(--surface)" stroke-width="2"/>' +
+      '<text x="' + P[pk][0] + '" y="' + (P[pk][1] - 10) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)"' + F + '>최고 ' + days[pk].crit + '</text>';
+    s += '<circle class="hc-dot" r="4.5" cx="0" cy="0" fill="var(--c-crit)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>';
+    // 기준선
+    s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + ya(0) + '" y2="' + ya(0) + '" stroke="var(--border)"/>' +
+         '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + yr(0) + '" y2="' + yr(0) + '" stroke="var(--border)"/>';
+    // 직접 이름표: 오른쪽 끝(마지막 날 값 옆), 겹치면 띄움
+    var n = days.length - 1, yC = ya(days[n].crit), yW = ya(days[n].warn);
+    if (Math.abs(yC - yW) < 14){ if (yC <= yW) yW = yC + 14; else yC = yW + 14; }
+    s += '<text x="' + (W - Rm + 8) + '" y="' + (yC + 4) + '" font-size="12" font-weight="700" fill="var(--text)"' + F + '>위험 ' + days[n].crit + '</text>' +
+         '<text x="' + (W - Rm + 8) + '" y="' + (yW + 4) + '" font-size="12" fill="var(--text-2)"' + F + '>주의 ' + days[n].warn + '</text>' +
+         '<text x="' + (W - Rm + 8) + '" y="' + (yr(days[n].rain) + 4) + '" font-size="12" fill="var(--text-2)"' + F + '>' + (days[n].rain < 0.1 ? 0 : days[n].rain.toFixed(days[n].rain < 10 ? 1 : 0)) + 'mm</text>';
+    // x축 날짜(5일마다 + 오늘)
+    days.forEach(function(x, i){
+      if ((narrow ? (i % 7 === 0 && i < n - 3) : i % 5 === 0) || i === n) s += '<text x="' + cx(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="' + (i === n ? 'var(--text)' : 'var(--text-3)') + '" font-weight="' + (i === n ? 700 : 400) + '"' + F + '>' + (i === n ? "오늘" : md(x.start)) + '</text>';
+    });
+    // 십자선(마우스) + 날짜별 감지 영역
+    s += '<line class="hc-x" x1="0" x2="0" y1="' + aT + '" y2="' + (bT + bH) + '" stroke="var(--text-3)" stroke-width="1" stroke-opacity=".6" visibility="hidden"/>';
+    days.forEach(function(x, i){ s += '<rect class="hc-hit" data-i="' + i + '" x="' + (L + i * band) + '" y="' + aT + '" width="' + band + '" height="' + (bT + bH - aT) + '" fill="transparent"/>'; });
+    var box = document.getElementById("hChart"), tip = document.getElementById("hTip");
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" tabindex="0" aria-label="최근 30일 날짜별 위험·주의 발생(건)과 강수량(mm). 좌우 화살표로 날짜를 옮기며 수치를 들을 수 있음. 아래 「표로 보기」에 같은 수치">' + s + '</svg>';
+    box.appendChild(tip);
+    box._geo = {W:W, H:H, cx:cx, band:band, ya:ya};
+    // 표
+    document.getElementById("hChartRows").innerHTML = days.slice().reverse().map(function(x, k){
+      return '<tr><td class="num">' + md(x.start) + (k === 0 ? ' (오늘)' : '') + '</td><td class="r num">' + x.crit + '</td><td class="r num">' + x.warn + '</td><td class="r num">' + (x.rain < 0.1 ? '0' : x.rain.toFixed(1)) + '</td><td>' + (x.real ? "기상청 실측" : "장마철 가정") + '</td></tr>';
+    }).join("");
+    // 한 줄 요약(가장 중요한 결론을 숫자로)
+    var rd = days.filter(function(x){ return x.rain >= 1; }), cAll = 0, cRain = 0;
+    days.forEach(function(x){ cAll += x.crit; if (x.rain >= 1) cRain += x.crit; });
+    document.getElementById("hInsight").innerHTML = cAll
+      ? '최근 30일 위험 <b class="num">' + cAll + '건</b> 중 <b class="num">' + Math.round(cRain / cAll * 100) + '%</b>가 비 온 날(1mm 이상, 30일 중 ' + rd.length + '일)에 생겼어요.'
+      : '최근 30일 동안 위험이 없었어요.';
+    if (hcIdx >= 0) showHcTip(hcIdx);
+  }
+  function showHcTip(i){
+    var box = document.getElementById("hChart"), tip = document.getElementById("hTip"), g = box._geo, svg = box.querySelector("svg");
+    if (!g || !svg || i < 0 || i >= hcDays.length){ tip.hidden = true; if (svg){ svg.querySelector(".hc-x").setAttribute("visibility", "hidden"); svg.querySelector(".hc-dot").setAttribute("visibility", "hidden"); } return; }
+    hcIdx = i; var x = hcDays[i], X = g.cx(i);
+    var ln = svg.querySelector(".hc-x"); ln.setAttribute("x1", X); ln.setAttribute("x2", X); ln.setAttribute("visibility", "visible");
+    var dot = svg.querySelector(".hc-dot"); dot.setAttribute("cx", X); dot.setAttribute("cy", g.ya(x.crit)); dot.setAttribute("visibility", "visible");
+    tip.innerHTML = '<b>' + md(x.start) + (i === hcDays.length - 1 ? ' (오늘)' : '') + '</b>' +
+      '<span><i style="background:var(--c-crit)"></i><em>위험 <b class="num">' + x.crit + '건</b></em></span>' +
+      '<span><i style="background:var(--c-warn)"></i><em>주의 <b class="num">' + x.warn + '건</b></em></span>' +
+      '<span><i style="background:var(--c-rain)"></i><em>비 <b class="num">' + (x.rain < 0.1 ? '0' : x.rain.toFixed(1)) + 'mm</b> <small>' + (x.real ? "기상청" : "가정") + '</small></em></span>';
+    tip.hidden = false;
+    var r = svg.getBoundingClientRect(), px = X / g.W * r.width, tw = tip.offsetWidth;
+    var left = px + 14; if (left + tw > r.width) left = px - tw - 14; tip.style.left = Math.max(0, left) + "px";
+    svg.setAttribute("aria-valuetext", tip.textContent);
+  }
+  (function(){
+    var box = document.getElementById("hChart"); if (!box) return;
+    box.addEventListener("mousemove", function(e){ var h = e.target.closest(".hc-hit"); if (h) showHcTip(+h.getAttribute("data-i")); });
+    box.addEventListener("click", function(e){ var h = e.target.closest(".hc-hit"); if (h) showHcTip(+h.getAttribute("data-i")); });
+    box.addEventListener("mouseleave", function(){ hcIdx = -1; showHcTip(-1); });
+    box.addEventListener("keydown", function(e){
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault(); var n = hcDays.length - 1;
+      showHcTip(Math.max(0, Math.min(n, (hcIdx < 0 ? n + 1 : hcIdx) + (e.key === "ArrowLeft" ? -1 : 1))));
+      document.getElementById("hTipLive").textContent = document.getElementById("hTip").textContent;
+    });
+    box.addEventListener("focusout", function(){ hcIdx = -1; showHcTip(-1); });
+    var rz = null, lastW = 0;
+    window.addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(function(){ var w = box.clientWidth; if (hcDays.length && Math.abs(w - lastW) > 20 && !box.closest("[hidden]")){ lastW = w; renderHistChart(hcDays); } }, 200); });
+    var live = document.createElement("p"); live.className = "sr-only"; live.id = "hTipLive"; live.setAttribute("aria-live", "polite"); box.parentNode.appendChild(live);
+  })();
   function renderHistory(){
     var recs = allRecords();
     var n = {warn:0, crit:0, clean:0}, respSum = 0, respN = 0;
@@ -3717,35 +3861,7 @@
       if (r.type === "warn") days[di].warn++;
       else if (r.type === "crit") days[di].crit++;
     });
-    var W = 760, H = 240, L = 34, Rm = 8, Tp = 12, Bm = 30, pw = W - L - Rm, ph = H - Tp - Bm, band = pw / 30, bw = band * 0.62;
-    var max = 1, rmax = 10; days.forEach(function(x){ max = Math.max(max, x.warn + x.crit); rmax = Math.max(rmax, x.rain); });
-    var stepV = max > 40 ? 10 : (max > 20 ? 5 : (max > 8 ? 2 : 1));
-    var topV = Math.ceil(max / stepV) * stepV;
-    function yv(v){ return Tp + ph - v / topV * ph; }
-    var s = "";
-    // 비 온 날(하루 1mm 이상) 바탕색 + 위쪽에 강수량 막대(가장 많은 날 기준)
-    days.forEach(function(x, i){
-      if (x.rain < 1) return;
-      s += '<rect x="' + (L + i * band) + '" y="' + Tp + '" width="' + band + '" height="' + ph + '" fill="var(--rain)"/>' +
-           '<rect x="' + (L + i * band + band * 0.3) + '" y="' + Tp + '" width="' + (band * 0.4) + '" height="' + Math.max(2, x.rain / rmax * ph * 0.35) + '" rx="1" fill="var(--info-icon)" opacity=".55"/>';
-    });
-    for (var v = 0; v <= topV; v += stepV){
-      s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + yv(v) + '" y2="' + yv(v) + '" stroke="var(--line)"/>' +
-           '<text x="' + (L - 6) + '" y="' + (yv(v) + 3.5) + '" text-anchor="end" font-size="10" fill="var(--text-2)" font-family="Noto Sans KR, sans-serif">' + v + '</text>';
-    }
-    days.forEach(function(x, i){
-      var bx = L + i * band + (band - bw) / 2, base = yv(0);
-      var yc = yv(x.crit), yw = yv(x.crit + x.warn);
-      s += '<g><title>' + md(x.start) + (i === 29 ? " (오늘)" : "") + ' · 주의 ' + x.warn + ' · 위험 ' + x.crit + ' · 비 ' + (x.rain < 0.1 ? "0" : x.rain.toFixed(1)) + 'mm(' + (x.real ? "기상청" : "가정") + ')</title>';
-      if (x.warn) s += '<rect x="' + bx + '" y="' + yw + '" width="' + bw + '" height="' + (yc - yw) + '" fill="var(--warn-icon)"/>';
-      if (x.crit) s += '<rect x="' + bx + '" y="' + yc + '" width="' + bw + '" height="' + (base - yc) + '" fill="var(--crit-icon)"/>';
-      s += '<rect x="' + (L + i * band) + '" y="' + Tp + '" width="' + band + '" height="' + ph + '" fill="transparent"/></g>';
-      if (i % 5 === 0 || i === 29){
-        s += '<text x="' + (L + i * band + band / 2) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="' + (i === 29 ? "var(--text)" : "var(--text-2)") + '" font-weight="' + (i === 29 ? 700 : 400) + '" font-family="Noto Sans KR, sans-serif">' + (i === 29 ? "오늘" : md(x.start)) + '</text>';
-      }
-    });
-    s += '<line x1="' + L + '" x2="' + (W - Rm) + '" y1="' + yv(0) + '" y2="' + yv(0) + '" stroke="var(--border)"/>';
-    document.getElementById("hChart").innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 30일 일별 주의·위험 발생 건수와 하루 강수량">' + s + '</svg>';
+    renderHistChart(days);
 
     var agg = {};
     recs.forEach(function(r){
