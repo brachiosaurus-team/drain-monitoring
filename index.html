@@ -983,6 +983,10 @@
   .f-status .meta,.f-status .f-meta{margin:0;font-size:.875rem}
   /* 휴대폰 긴급 공지: 문구가 길어도 2줄까지만(누르면 목록으로 이동) */
   @media (max-width:767px){ .critical .ca-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} }
+
+  /* KRDS 방문 패턴 07 · 신청 패턴: 새 창으로 여는 링크에 시각적 단서 */
+  svg.ext{width:.85em;height:.85em;margin-left:3px;vertical-align:-.05em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .login-gain{margin:0;padding:10px 14px;border-radius:var(--r-md);background:var(--info-bg);color:var(--text);font-size:.9375rem}
 </style>
 </head>
 <body>
@@ -1344,10 +1348,11 @@
   <div class="login-box">
     <h2 id="loginH">학교 계정으로 로그인</h2>
     <p>공유 기록을 보고 출동 요청·조치 기록을 남기려면 <b>이화여대 학교 메일(@ewha.ac.kr 또는 @ewhain.net) Google 계정</b>으로 로그인해 주세요. 따로 회원가입은 없어요.</p>
+    <p class="login-gain"><b>로그인하면</b> 출동 요청·조치 기록을 남기고, 담당자 이름이 들어간 공유 기록을 볼 수 있어요. 장치 상태는 로그인하지 않아도 그대로 볼 수 있어요.</p>
     <div id="gsiBtn" class="gsi-btn"></div>
     <p class="rec-err" id="loginErr" role="alert" hidden></p>
-    <p class="rec-note">학교 밖 계정은 들어올 수 없어요. 기록에는 로그인한 이름이 함께 남고, 이메일은 팀 관리용 시트에만 저장돼요. 비밀번호는 이 사이트가 아니라 구글에서만 입력해요. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리 안내 보기</a></p>
-    <div class="rec-btns"><button type="button" class="btn" id="loginClose">닫기</button></div>
+    <p class="rec-note">학교 밖 계정은 들어올 수 없어요. 기록에는 로그인한 이름이 함께 남고, 이메일은 팀 관리용 시트에만 저장돼요. 비밀번호는 이 사이트가 아니라 구글에서만 입력해요. <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리 안내 보기<svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5V13h-8.5V4.5H7"/></svg><span class="sr-only">(새 창)</span></a></p>
+    <div class="rec-btns"><button type="button" class="btn" id="loginClose">로그인 안 함</button></div>
   </div>
 </dialog>
 <dialog class="rec-dlg" id="dspDlg" aria-labelledby="dspH">
@@ -1474,8 +1479,8 @@
       <p>장치 배치: 서울시 침수흔적도·풍수해 침수예상도 · 행정동 경계: 통계청</p>
       <h2 style="margin-top:8px">관련 사이트</h2>
       <ul class="f-rel">
-        <li><a href="https://www.weather.go.kr/w/index.do" target="_blank" rel="noopener">기상청 날씨누리</a></li>
-        <li><a href="https://www.hrfco.go.kr" target="_blank" rel="noopener">한강홍수통제소</a></li>
+        <li><a href="https://www.weather.go.kr/w/index.do" target="_blank" rel="noopener">기상청 날씨누리<svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5V13h-8.5V4.5H7"/></svg><span class="sr-only">(새 창)</span></a></li>
+        <li><a href="https://www.hrfco.go.kr" target="_blank" rel="noopener">한강홍수통제소<svg class="ext" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5V13h-8.5V4.5H7"/></svg><span class="sr-only">(새 창)</span></a></li>
       </ul>
     </div>
     <p class="f-copy">디자인 기준: 디지털 정부서비스 UI/UX 가이드라인(2025.08) · 서체: Pretendard GOV(SIL 오픈 폰트 라이선스)</p>

@@ -1,7 +1,7 @@
 // 빗물받이 모니터링 서비스워커: 휴대폰 홈 화면 앱(PWA)용.
 // 화면 파일은 "네트워크 먼저": 새 버전을 올리면 바로 반영되고, 통신이 안 될 때만 저장본을 보여 준다.
 // ThingSpeak 값·지도 타일은 저장하지 않는다(항상 최신 값이어야 함).
-var CACHE = "drain-v1";
+var CACHE = "drain-v2";   // 아이콘 교체(11/30)로 저장본 갱신
 var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"];
