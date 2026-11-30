@@ -212,7 +212,10 @@
   .btn.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
   .btn.secondary{border-color:var(--primary);color:var(--link)}
   .btn.sm{min-height:32px;padding:0 12px}
-  .btn[disabled]{cursor:progress;opacity:1;background:var(--surface-2);border-color:var(--border);color:var(--text-2)}
+  /* 비활성 버튼: 마우스를 올려도 색이 바뀌지 않고, 커서는 「누를 수 없음」. 「…하는 중」(aria-busy)일 때만 진행 커서 */
+  .btn[disabled],.btn[disabled]:hover,.btn.primary[disabled],.btn.primary[disabled]:hover,.btn.secondary[disabled],.btn.secondary[disabled]:hover{cursor:not-allowed;opacity:1;background:var(--surface-2);border-color:var(--border);color:var(--text-3)}
+  .btn[aria-busy="true"],.btn[aria-busy="true"]:hover{cursor:progress;background:var(--primary);border-color:var(--primary);color:var(--btn-text)}
+  .act-note{flex-basis:100%;margin:0;font-size:.875rem;color:var(--text-2)}
   .link-btn{border:none;background:none;padding:0;color:var(--link);font-weight:700;text-decoration:underline;cursor:pointer;font-variant-numeric:tabular-nums}
 
   .body-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -1351,6 +1354,15 @@
   <form id="dspForm" novalidate>
     <h2 id="dspH">현장 출동 요청</h2>
     <p class="rec-dev" id="dspDev"></p>
+    <!-- 정상 장치일 때만: 센서가 놓칠 수 있는 상황(신고·순찰·센서 이상·예방 점검) -->
+    <fieldset id="dspWhyF" hidden aria-describedby="dspWhyErr">
+      <legend>요청 사유 (센서는 정상이라 사유가 필요해요)</legend>
+      <label class="chk-opt"><input type="radio" name="dspWhy" value="주민 신고">주민 신고</label>
+      <label class="chk-opt"><input type="radio" name="dspWhy" value="순찰 중 발견">순찰 중 발견</label>
+      <label class="chk-opt"><input type="radio" name="dspWhy" value="센서 이상 의심">센서 이상 의심</label>
+      <label class="chk-opt"><input type="radio" name="dspWhy" value="큰비 전 예방 점검">큰비 전 예방 점검</label>
+    </fieldset>
+    <p class="rec-err" id="dspWhyErr" hidden>요청 사유를 하나 골라 주세요.</p>
     <fieldset>
       <legend>누구에게 요청할까요?</legend>
       <label class="chk-opt"><input type="radio" name="dspTo" value="현장기동반" checked>현장기동반 (신고·이상 즉시 출동)</label>
@@ -2589,10 +2601,12 @@
       (u.dispatch || u.verify ? '<div class="d-steps">' + procSteps(u) + '</div>' : '') +
       '<div class="actions">' +
         (u.dispatch ? '<p class="dsp-line">' + dispatchText(u.dispatch) + '</p>'
-                    : '<button type="button" class="btn primary" data-act="dispatch"' + (u.status === "good" || u.verify ? ' disabled aria-disabled="true"' : '') + '>현장 출동 요청</button>') +
+                    : '<button type="button" class="btn primary" data-act="dispatch"' + (u.verify ? ' disabled aria-disabled="true" aria-describedby="dspWhy"' : '') + '>현장 출동 요청</button>') +
         (u.verify ? '<button type="button" class="btn secondary" disabled aria-disabled="true">센서 확인 중</button>'
                   : '<button type="button" class="btn secondary" data-act="record">조치 결과 기록</button>') +
         (SHARED && u.status !== "good" ? '<button type="button" class="btn" data-act="notify">담당자에게 알림 메일</button>' : '') +
+        (!u.dispatch && u.status === "good" && !u.verify ? '<p class="act-note">센서는 정상이에요. 주민 신고·순찰 중 발견·센서 이상 의심·큰비 전 예방 점검이면 사유를 골라 출동을 요청할 수 있어요.</p>'
+         : !u.dispatch && u.verify ? '<p class="act-note" id="dspWhy">조치 기록 뒤 센서 확인을 기다리는 중이라 출동 요청은 확인이 끝난 뒤에 할 수 있어요.</p>' : '') +
       '</div>' +
       '<ul class="log">' + (logs.length ? logs.map(function(l){ return '<li><time>' + l.time + '</time>' + (l.html || esc(l.text)) + '</li>'; }).join("") : '<li>아직 조치 기록이 없습니다.</li>') + '</ul>';
   }
@@ -2880,7 +2894,7 @@
       return true;
     }
     if (ev.type === "dispatch"){
-      u.dispatch = {ts:d.ts, to:d.to, note:d.note || "", startAt:null};
+      u.dispatch = {ts:d.ts, to:d.to, note:d.note || "", startAt:null, why:whyOf(d.note)};
       actionLog.push({id:u.id, time:fmtTime(new Date(d.ts)), ts:d.ts, kind:"dispatch", text:"현장 출동 요청 → " + d.to + (d.note ? " · " + d.note : "")});
     } else if (ev.type === "accept"){
       if (u.dispatch && !u.dispatch.accAt){ u.dispatch.accAt = d.ts; u.dispatch.accNo = ev.seq ? "접수-" + ev.seq : ""; }
@@ -3117,6 +3131,8 @@
     return hhmm(d.ts) + ' 요청' + (d.accAt ? ' → ' + hhmm(d.accAt) + ' 접수' + (d.accNo ? '(' + esc(d.accNo) + ')' : '') : '') + (d.startAt ? ' → ' + hhmm(d.startAt) + ' 출발' : '');
   }
   var dspFor = null, dspOpener = null, dspDlg = document.getElementById("dspDlg");
+  var DSP_WHY = ["주민 신고", "순찰 중 발견", "센서 이상 의심", "큰비 전 예방 점검"];
+  function whyOf(note){ note = note || ""; for (var i = 0; i < DSP_WHY.length; i++) if (note.indexOf(DSP_WHY[i]) === 0) return DSP_WHY[i]; return ""; }
   function openDispatch(id, opener){
     if (needLogin(function(){ openDispatch(id, opener); })) return;
     var u = byId[id]; if (!u) return;
@@ -3124,9 +3140,12 @@
     document.getElementById("dspDev").innerHTML = '<b>' + u.id + ' ' + esc(u.dong) + '</b> · ' + LABEL[u.status] + (reasonOf(u) ? ' · ' + reasonOf(u) : '');
     document.querySelector('#dspForm input[value="현장기동반"]').checked = true;
     document.getElementById("dspNote").value = "";
+    var needWhy = u.status === "good", wf = document.getElementById("dspWhyF");
+    wf.hidden = !needWhy; wf.removeAttribute("aria-invalid"); document.getElementById("dspWhyErr").hidden = true;
+    document.querySelectorAll('#dspForm input[name="dspWhy"]').forEach(function(r){ r.checked = false; });
     var ok = document.getElementById("dspOk"); ok.disabled = false; ok.textContent = "출동 요청";
     if (dspDlg.showModal) dspDlg.showModal(); else dspDlg.setAttribute("open", "");
-    document.querySelector('#dspForm input[name="dspTo"]:checked').focus();
+    (needWhy ? document.querySelector('#dspForm input[name="dspWhy"]') : document.querySelector('#dspForm input[name="dspTo"]:checked')).focus();
   }
   function closeDispatch(){ if (dspDlg.open){ if (dspDlg.close) dspDlg.close(); else dspDlg.removeAttribute("open"); } }
   dspDlg.addEventListener("close", function(){ var o = dspOpener; dspOpener = null; if (o && document.body.contains(o)) o.focus(); else { var d = document.getElementById("detail"); if (d && !d.closest("[hidden]")) d.focus({preventScroll:true}); } });
@@ -3163,15 +3182,22 @@
     var u = byId[dspFor]; if (!u){ closeDispatch(); return; }
     var to = document.querySelector('#dspForm input[name="dspTo"]:checked').value;
     var note = document.getElementById("dspNote").value.trim();
+    var why = "";
+    if (u.status === "good"){
+      var wr = document.querySelector('#dspForm input[name="dspWhy"]:checked');
+      if (!wr){ var wf = document.getElementById("dspWhyF"); wf.setAttribute("aria-invalid", "true"); document.getElementById("dspWhyErr").hidden = false; document.querySelector('#dspForm input[name="dspWhy"]').focus(); return; }
+      why = wr.value;
+      note = (why + (note ? " · " + note : "")).slice(0, 60);   // 서버(Code.gs)는 note만 저장 → 사유를 앞에 붙여 모든 화면에 같이 보임
+    }
     ok.disabled = true; ok.textContent = "요청하는 중…";
     setTimeout(function(){
       var now = Date.now();
-      u.dispatch = {ts:now, to:to, note:note, startAt:null};
+      u.dispatch = {ts:now, to:to, note:note, startAt:null, why:why};
       sendEvent("dispatch", u.id, {ts:now, to:to, note:note});
       actionLog.push({id:u.id, time:fmtTime(new Date(now)), ts:now, kind:"dispatch", text:"현장 출동 요청 → " + to + (note ? " · " + note : "")});
       render();
       showDone(dspDlg, {title:"출동을 요청했어요", goId:u.id,
-        rows:[["장치", u.id + " " + esc(u.dong)], ["요청 대상", esc(to)], ["요청 시각", hhmm(now)], ["요청 내용", esc(note)]],
+        rows:[["장치", u.id + " " + esc(u.dong)], ["요청 사유", esc(why)], ["요청 대상", esc(to)], ["요청 시각", hhmm(now)], ["요청 내용", esc(why ? note.slice(why.length).replace(/^ · /, "") : note)]],
         steps:procSteps(u), note:"담당자가 현장 화면에서 「접수」하면 접수 시각이, 「출발」하면 「출동 중」이 모든 화면에 보여요. 소관이 아니면 다른 담당에게 넘길 수 있어요."});
     }, 400);
   });
@@ -3393,7 +3419,7 @@
     return '<div><span>수납함' + n + ' <b class="num">' + p + '%</b></span><i><b class="' + (p >= 100 ? "crit" : p >= 80 ? "warn" : "") + '" style="width:' + p + '%"></b></i></div>';
   }
   function renderField(){
-    var need = units.filter(function(u){ return u.status !== "good" && u.status !== "chk"; })
+    var need = units.filter(function(u){ return (u.status !== "good" || u.dispatch) && u.status !== "chk"; })
       .sort(function(a, b){ return ((b.dispatch ? 1 : 0) - (a.dispatch ? 1 : 0)) || (SEV[a.status] - SEV[b.status]) || (a.since - b.since); });
     var chk = units.filter(function(u){ return u.status === "chk"; });
     var done = records.filter(function(r){ return r.result !== "wait"; }).slice().reverse();
@@ -3422,9 +3448,9 @@
     if (fTab === "need"){
       html = need.length ? need.map(function(u){
         return '<li class="f-card ' + u.status + '" data-card="' + u.id + '" tabindex="-1">' +
-          '<div class="f-top">' + badge(u.status) + (u.dispatch ? '<span class="f-tag">' + dispatchStage(u.dispatch) + '</span>' : '') + '<span class="f-dur">' + durText(u) + '</span></div>' +
+          '<div class="f-top">' + badge(u.status) + (u.dispatch ? '<span class="f-tag">' + dispatchStage(u.dispatch) + '</span>' : '') + '<span class="f-dur">' + (u.status === "good" && u.dispatch ? sinceText(u.dispatch.ts) + ' 요청' : durText(u)) + '</span></div>' +
           '<h2 class="f-title"><span class="num">' + u.id + '</span> ' + esc(u.dong) + '</h2>' +
-          '<p class="f-why">' + reasonOf(u) + '</p>' +
+          '<p class="f-why">' + (reasonOf(u) || (u.dispatch ? "센서 정상 · " + esc(u.dispatch.why || "직접 요청") : "")) + '</p>' +
           (u.dispatch ? procSteps(u) + '<p class="f-meta"><b>' + esc(u.dispatch.to) + '</b> · ' + dispatchFlow(u.dispatch) + (u.dispatch.note ? ' · ' + esc(u.dispatch.note) : '') + '</p>' : '') +
           (u.fill1 >= 50 || u.fill2 >= 50 ? '<div class="f-boxes">' + fBox(1, u.fill1, u.full1) + fBox(2, u.fill2, u.full2) + '</div>' : '') +
           '<p class="f-meta">' + (u.real ? "실증 장치" : "가상 장치") + ' · ' + esc(u.basis || "") + '</p>' +
